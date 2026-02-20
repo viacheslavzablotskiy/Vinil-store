@@ -1,47 +1,43 @@
-const { createServer } = require('http');
-const packageJsonObject = require('./package.json');
-const logger = require('./logger');
+const logger = require('./utils/logger');
 const { config } = require('dotenv');
+const swaggerUi = require('swagger-ui-express');
+const swaggerJsdoc = require('swagger-jsdoc');
 config();
+const express = require('express');
+const app = express();
+const healthRoute = require('./routes/health.route');
 
 const port = process.env.PORT || 3000;
 
-const server = createServer((req, res) => {
-    try {
-        logger.info(`Incoming request: ${req.method} ${req.url}`);
-
-        if (req.method === 'GET' && req.url === '/health') {
-            logger.info(`Health check: ${req.method} ${req.url}`);
-
-            res.writeHead(200, {
-                'content-type': 'text/plain',
-                'X-Powered-By': 'Node.js',
-                'cache-control': 'no-strove',
-                connection: 'keep-alive',
-                date: new Date().toUTCString(),
-            });
-            return res.end(
-                JSON.stringify({ version: packageJsonObject.version })
-            );
-        }
-
-        logger.error(`Not Found: ${req.method} ${req.url}`);
-
-        res.writeHead(404, { 'content-type': 'application/json' });
-
-        res.end(JSON.stringify({ error: 'Not found' }));
-    } catch (error) {
-        logger.error(`Unhandled error: ${error.message}`);
-
-        res.writeHead(500, { 'content-type': 'applocation/json' });
-        res.end(JSON.stringify({ error: 'Internal server error' }));
-    }
+const sawggerDocs = swaggerJsdoc({
+    definition: {
+        openapi: '3.0.0',
+        info: {
+            title: 'My API',
+            version: '1.0',
+            description: 'API Documentation using Swagger to describe HomeWork',
+        },
+        components: {
+            securitySchemes: {
+                bearerAuth: {
+                    type: 'http',
+                    scheme: 'bearer',
+                    bearerFormat: 'JWT',
+                },
+            },
+        },
+        security: [
+            {
+                bearerAuth: [],
+            },
+        ],
+    },
+    apis: ['./routes/*.js'],
 });
 
-server.on('error', (err) => {
-    logger.error(`Server error: ${err.message}`);
-});
+app.use('/docs', swaggerUi.serve, swaggerUi.setup(sawggerDocs));
+app.use('/', healthRoute);
 
-server.listen(port, () => {
-    logger.info(`Server running on port: ${port}`);
+app.listen(port, () => {
+    logger.info(`Server runing on the port: ${port}`);
 });
