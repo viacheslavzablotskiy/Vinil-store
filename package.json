@@ -10,7 +10,8 @@
         "prettier:fix": "prettier --write .",
         "build": "npm run lint && npm run prettier:check",
         "dev": "node --watch main.js",
-        "prepare": "husky"
+        "prepare": "husky",
+        "backup": "node scripts/backup.js"
     },
     "keywords": [],
     "author": "",
@@ -24,6 +25,7 @@
         "jsonwebtoken": "^9.0.3",
         "swagger-jsdoc": "^6.2.8",
         "swagger-ui-express": "^5.0.1",
+        "uuid": "^13.0.0",
         "winston": "^3.19.0"
     },
     "devDependencies": {

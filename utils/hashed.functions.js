@@ -9,3 +9,5 @@ async function getHashedPassword(password) {
 async function comaprePasswords(password, hashedPassword) {
     return compare(password, hashedPassword);
 }
+
+module.exports = { getHashedPassword, comaprePasswords };

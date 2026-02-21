@@ -8,6 +8,8 @@ const router = express.Router();
  * /health:
  *   get:
  *     summary: Health endpoint
+ *     tags:
+ *       - Health
  *     responses:
  *       200:
  *         description: OK

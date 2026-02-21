@@ -17,9 +17,12 @@ function generateRefreshToken(user) {
     const token = jwtToken.sign({ id: user.id, email: user.email }, jwtSecret, {
         expiresIn: refreshJwtExpiresIn,
     });
+    return token;
 }
 
 function verifyToken(token) {
     const userData = jwtToken.verify(token, jwtSecret);
     return userData;
 }
+
+module.exports = { generateAccessToken, generateRefreshToken, verifyToken };

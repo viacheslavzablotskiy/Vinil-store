@@ -1,0 +1,27 @@
+{
+  "users": [
+    {
+      "id": "3db1a68d-d2b8-4640-9f0a-437a4631b0bc",
+      "firstname": "Jones",
+      "lastname": "Clark",
+      "email": "zlava.mag@gmail.com",
+      "password": "$2b$10$toOmOv4Kpoi00hKlL.pYSujD2ALl.vpQ7viGTY74z9Ci.Nd/i.3/."
+    },
+    {
+      "id": "3c5f8c88-3faf-4a12-8e5a-35262c7fb2aa",
+      "firstname": "John",
+      "lastname": "Clark",
+      "email": "vlad.mag@gmail.com",
+      "password": "$2b$10$q8/RGLHN4Aw.9dCgG67bqeuPudxj3q2Q9WoAdIv5wmovO2ij9c3FC"
+    }
+  ],
+  "posts": [
+    {
+      "id": "2a67eb71-67be-49a9-bb73-c59f67dd02f0",
+      "title": "Football",
+      "description": "This story will be about a football player",
+      "authorId": "3db1a68d-d2b8-4640-9f0a-437a4631b0bc",
+      "createdAt": "2026-02-21T20:30:20.303Z"
+    }
+  ]
+}
