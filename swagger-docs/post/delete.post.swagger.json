@@ -4,11 +4,6 @@
             "delete": {
                 "summary": "Delete a post created by the authenticated user",
                 "tags": ["Post"],
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ],
                 "parameters": [
                     {
                         "in": "path",
@@ -26,72 +21,77 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "example": {
-                                    "message": "Post was successfully deleted"
+                                    "$ref": "#/components/schemas/DeletePostResponse"
                                 }
                             }
                         }
                     },
                     "400": {
-                        "description": "Post was not found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "example": {
-                                    "message": "Post with this id was not found"
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/PostNotFound"
                     },
                     "403": {
-                        "description": "User does not have permission to delete this post",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "example": {
-                                    "message": "You dont have permission to change this post"
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/ForbiddenDelete"
                     },
                     "500": {
-                        "description": "Server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "example": {
-                                    "message": "Server error"
-                                }
-                            }
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "DeletePostResponse": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "Post was successfully deleted"
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "message": { "type": "string" }
+                }
+            }
+        },
+        "responses": {
+            "PostNotFound": {
+                "description": "Post was not found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": {
+                            "message": "Post with this id was not found"
                         }
+                    }
+                }
+            },
+            "ForbiddenDelete": {
+                "description": "User does not have permission to delete this post",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": {
+                            "message": "You dont have permission to change this post"
+                        }
+                    }
+                }
+            },
+            "ServerError": {
+                "description": "Server error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": { "message": "Server error" }
                     }
                 }
             }

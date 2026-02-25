@@ -54,10 +54,12 @@ function getPathsAndComponents() {
             Object.assign(sawggerDocs.paths, doc.paths);
         }
         if (doc.components) {
-            sawggerDocs.components = {
-                ...sawggerDocs.components,
-                ...doc.components,
-            };
+            Object.keys(doc.components).forEach((key) => {
+                sawggerDocs.components[key] = {
+                    ...(sawggerDocs.components[key] || {}),
+                    ...doc.components[key],
+                };
+            });
         }
     });
     return sawggerDocs;

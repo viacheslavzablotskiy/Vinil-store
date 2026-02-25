@@ -4,28 +4,12 @@
             "put": {
                 "summary": "Update authenticated user's profile",
                 "tags": ["Profile"],
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ],
                 "requestBody": {
                     "required": true,
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "firstname": {
-                                        "type": "string",
-                                        "example": "John"
-                                    },
-                                    "lastname": {
-                                        "type": "string",
-                                        "example": "Clark"
-                                    }
-                                },
-                                "description": "You can update firstname, lastname, or both"
+                                "$ref": "#/components/schemas/UpdateProfileRequest"
                             }
                         }
                     }
@@ -36,67 +20,91 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "user": {
-                                            "type": "object",
-                                            "properties": {
-                                                "firstname": {
-                                                    "type": "string"
-                                                },
-                                                "lastname": {
-                                                    "type": "string"
-                                                },
-                                                "email": {
-                                                    "type": "string"
-                                                }
-                                            }
-                                        }
-                                    }
+                                    "$ref": "#/components/schemas/UpdateProfileResponse"
                                 }
                             }
                         }
                     },
                     "400": {
-                        "description": "User was not found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "examples": {
-                                    "missingFields": {
-                                        "value": "One of these fields are suppose to be filled"
-                                    },
-                                    "userNotFound": {
-                                        "value": "User with this id does not exist"
-                                    }
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/UpdateProfileBadRequest"
                     },
                     "500": {
-                        "description": "Server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "example": {
-                                    "message": "Server error"
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "UpdateProfileRequest": {
+                "type": "object",
+                "properties": {
+                    "firstname": {
+                        "type": "string",
+                        "example": "John"
+                    },
+                    "lastname": {
+                        "type": "string",
+                        "example": "Clark"
+                    }
+                },
+                "description": "You can update firstname, lastname, or both"
+            },
+            "User": {
+                "type": "object",
+                "properties": {
+                    "firstname": { "type": "string" },
+                    "lastname": { "type": "string" },
+                    "email": { "type": "string" }
+                }
+            },
+            "UpdateProfileResponse": {
+                "type": "object",
+                "properties": {
+                    "user": {
+                        "$ref": "#/components/schemas/User"
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "message": { "type": "string" }
+                }
+            }
+        },
+        "responses": {
+            "UpdateProfileBadRequest": {
+                "description": "User was not found or missing fields",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "examples": {
+                            "missingFields": {
+                                "value": {
+                                    "message": "One of these fields are supposed to be filled"
+                                }
+                            },
+                            "userNotFound": {
+                                "value": {
+                                    "message": "User with this id does not exist"
                                 }
                             }
                         }
+                    }
+                }
+            },
+            "ServerError": {
+                "description": "Server error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": { "message": "Server error" }
                     }
                 }
             }

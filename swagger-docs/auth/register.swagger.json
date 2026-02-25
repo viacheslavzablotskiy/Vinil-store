@@ -9,33 +9,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "required": [
-                                    "firstname",
-                                    "lastname",
-                                    "email",
-                                    "password"
-                                ],
-                                "properties": {
-                                    "firstname": {
-                                        "type": "string",
-                                        "example": "John"
-                                    },
-                                    "lastname": {
-                                        "type": "string",
-                                        "example": "Clark"
-                                    },
-                                    "email": {
-                                        "type": "string",
-                                        "format": "email",
-                                        "example": "zlava.mag@gmail.com"
-                                    },
-                                    "password": {
-                                        "type": "string",
-                                        "format": "password",
-                                        "example": "11111111"
-                                    }
-                                }
+                                "$ref": "#/components/schemas/RegisterRequest"
                             }
                         }
                     }
@@ -46,55 +20,88 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "User 'Zlava Zablotski' was successfully created"
-                                        }
-                                    }
+                                    "$ref": "#/components/schemas/RegisterResponse"
                                 }
                             }
                         }
                     },
                     "400": {
-                        "description": "Bad request - missing fields or email already exists",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "examples": {
-                                    "missingFields": {
-                                        "value": "All fields are required"
-                                    },
-                                    "emailExists": {
-                                        "value": "User with this email 'zlava.mag@gmail.com' already exists"
-                                    }
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/RegisterBadRequest"
                     },
                     "500": {
-                        "description": "Server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Server error"
-                                        }
-                                    }
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "RegisterRequest": {
+                "type": "object",
+                "required": ["firstname", "lastname", "email", "password"],
+                "properties": {
+                    "firstname": { "type": "string", "example": "John" },
+                    "lastname": { "type": "string", "example": "Clark" },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "zlava.mag@gmail.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "11111111"
+                    }
+                }
+            },
+            "RegisterResponse": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "User 'Zlava Zablotski' was successfully created"
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "message": { "type": "string" }
+                }
+            }
+        },
+        "responses": {
+            "RegisterBadRequest": {
+                "description": "Bad request - missing fields or email already exists",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "examples": {
+                            "missingFields": {
+                                "value": {
+                                    "message": "All fields are required"
+                                }
+                            },
+                            "emailExists": {
+                                "value": {
+                                    "message": "User with this email 'zlava.mag@gmail.com' already exists"
                                 }
                             }
                         }
+                    }
+                }
+            },
+            "ServerError": {
+                "description": "Server error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": { "message": "Server error" }
                     }
                 }
             }

@@ -4,11 +4,6 @@
             "put": {
                 "summary": "Update a post created by the authenticated user",
                 "tags": ["Post"],
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ],
                 "parameters": [
                     {
                         "in": "path",
@@ -25,18 +20,7 @@
                     "content": {
                         "application/json": {
                             "schema": {
-                                "type": "object",
-                                "properties": {
-                                    "title": {
-                                        "type": "string",
-                                        "example": "Football"
-                                    },
-                                    "description": {
-                                        "type": "string",
-                                        "example": "Updated story about a football player"
-                                    }
-                                },
-                                "description": "You can update title, description, or both"
+                                "$ref": "#/components/schemas/UpdatePostRequest"
                             }
                         }
                     }
@@ -47,89 +31,108 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "post": {
-                                            "type": "object",
-                                            "properties": {
-                                                "title": {
-                                                    "type": "string"
-                                                },
-                                                "description": {
-                                                    "type": "string"
-                                                },
-                                                "createdAt": {
-                                                    "type": "string",
-                                                    "format": "date-time"
-                                                },
-                                                "authorName": {
-                                                    "type": "string"
-                                                }
-                                            }
-                                        }
-                                    }
+                                    "$ref": "#/components/schemas/UpdatePostResponse"
                                 }
                             }
                         }
                     },
                     "400": {
-                        "description": "Missing fields or post not found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "examples": {
-                                    "missingFields": {
-                                        "value": {
-                                            "message": "One of these fields is supposed to be filled"
-                                        }
-                                    },
-                                    "postNotFound": {
-                                        "value": {
-                                            "message": "Post with this id does not exist"
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/UpdatePostBadRequest"
                     },
                     "403": {
-                        "description": "User does not have permission to update this post",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "You dont have permission to change this post"
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/ForbiddenUpdate"
                     },
                     "500": {
-                        "description": "Server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Server error"
-                                        }
-                                    }
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "UpdatePostRequest": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "example": "Football"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "Updated story about a football player"
+                    }
+                },
+                "description": "You can update title, description, or both"
+            },
+            "Post": {
+                "type": "object",
+                "properties": {
+                    "title": { "type": "string" },
+                    "description": { "type": "string" },
+                    "createdAt": { "type": "string", "format": "date-time" },
+                    "authorName": { "type": "string" }
+                }
+            },
+            "UpdatePostResponse": {
+                "type": "object",
+                "properties": {
+                    "post": {
+                        "$ref": "#/components/schemas/Post"
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "message": { "type": "string" }
+                }
+            }
+        },
+        "responses": {
+            "UpdatePostBadRequest": {
+                "description": "Missing fields or post not found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "examples": {
+                            "missingFields": {
+                                "value": {
+                                    "message": "One of these fields is supposed to be filled"
+                                }
+                            },
+                            "postNotFound": {
+                                "value": {
+                                    "message": "Post with this id does not exist"
                                 }
                             }
                         }
+                    }
+                }
+            },
+            "ForbiddenUpdate": {
+                "description": "User does not have permission to update this post",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": {
+                            "message": "You dont have permission to change this post"
+                        }
+                    }
+                }
+            },
+            "ServerError": {
+                "description": "Server error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": { "message": "Server error" }
                     }
                 }
             }

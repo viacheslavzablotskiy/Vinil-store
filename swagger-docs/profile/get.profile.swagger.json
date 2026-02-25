@@ -4,77 +4,84 @@
             "get": {
                 "summary": "Get authenticated user's profile",
                 "tags": ["Profile"],
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ],
                 "responses": {
                     "200": {
                         "description": "Successfully retrieved authenticated user's profile",
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "user": {
-                                            "type": "object",
-                                            "properties": {
-                                                "firstname": {
-                                                    "type": "string",
-                                                    "example": "John"
-                                                },
-                                                "lastname": {
-                                                    "type": "string",
-                                                    "example": "Clark"
-                                                },
-                                                "email": {
-                                                    "type": "string",
-                                                    "format": "email",
-                                                    "example": "zlava.mag@gmail.com"
-                                                }
-                                            }
-                                        }
-                                    }
+                                    "$ref": "#/components/schemas/ProfileResponse"
                                 }
                             }
                         }
                     },
                     "400": {
-                        "description": "User was not found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "example": {
-                                    "message": "User with id '123' does not exist"
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/UserNotFound"
                     },
                     "500": {
-                        "description": "Server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string"
-                                        }
-                                    }
-                                },
-                                "example": {
-                                    "message": "Server error"
-                                }
-                            }
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "User": {
+                "type": "object",
+                "properties": {
+                    "firstname": {
+                        "type": "string",
+                        "example": "John"
+                    },
+                    "lastname": {
+                        "type": "string",
+                        "example": "Clark"
+                    },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "zlava.mag@gmail.com"
+                    }
+                }
+            },
+            "ProfileResponse": {
+                "type": "object",
+                "properties": {
+                    "user": {
+                        "$ref": "#/components/schemas/User"
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "message": { "type": "string" }
+                }
+            }
+        },
+        "responses": {
+            "UserNotFound": {
+                "description": "User was not found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": {
+                            "message": "User with id '123' does not exist"
                         }
+                    }
+                }
+            },
+            "ServerError": {
+                "description": "Server error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": { "message": "Server error" }
                     }
                 }
             }

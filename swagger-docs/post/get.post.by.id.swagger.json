@@ -3,11 +3,6 @@
         "/v1/posts/{postId}": {
             "get": {
                 "summary": "Get post by postId",
-                "security": [
-                    {
-                        "bearerAuth": []
-                    }
-                ],
                 "tags": ["Post"],
                 "parameters": [
                     {
@@ -26,66 +21,84 @@
                         "content": {
                             "application/json": {
                                 "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "post": {
-                                            "type": "object",
-                                            "properties": {
-                                                "title": {
-                                                    "type": "string",
-                                                    "example": "My first post"
-                                                },
-                                                "description": {
-                                                    "type": "string",
-                                                    "example": "This is a description"
-                                                },
-                                                "createdAt": {
-                                                    "type": "string",
-                                                    "format": "date-time",
-                                                    "example": "2024-01-15T12:30:00.000Z"
-                                                },
-                                                "authorName": {
-                                                    "type": "string",
-                                                    "example": "John"
-                                                }
-                                            }
-                                        }
-                                    }
+                                    "$ref": "#/components/schemas/GetPostResponse"
                                 }
                             }
                         }
                     },
                     "400": {
-                        "description": "Post was not found",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Post with this id '123' does not exist"
-                                        }
-                                    }
-                                }
-                            }
-                        }
+                        "$ref": "#/components/responses/PostNotFound"
                     },
                     "500": {
-                        "description": "Server error",
-                        "content": {
-                            "application/json": {
-                                "schema": {
-                                    "type": "object",
-                                    "properties": {
-                                        "message": {
-                                            "type": "string",
-                                            "example": "Server error"
-                                        }
-                                    }
-                                }
-                            }
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Post": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "example": "My first post"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "This is a description"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-15T12:30:00.000Z"
+                    },
+                    "authorName": {
+                        "type": "string",
+                        "example": "John"
+                    }
+                }
+            },
+            "GetPostResponse": {
+                "type": "object",
+                "properties": {
+                    "post": {
+                        "$ref": "#/components/schemas/Post"
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "responses": {
+            "PostNotFound": {
+                "description": "Post was not found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": {
+                            "message": "Post with this id '123' does not exist"
                         }
+                    }
+                }
+            },
+            "ServerError": {
+                "description": "Server error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": { "message": "Server error" }
                     }
                 }
             }
