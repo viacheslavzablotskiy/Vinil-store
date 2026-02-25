@@ -1,5 +1,6 @@
 const fs = require('fs');
-const logger = require('../utils/logger');
+const path = require('path');
+const logger = require('../services/logger');
 const { config } = require('dotenv');
 config();
 
@@ -8,8 +9,13 @@ const reserveDatabaseFile =
     process.env.RESERVE_DATABASE_FILE || 'reserve.database.json';
 
 function bacUpScript() {
-    const readStream = fs.createReadStream(databaseFile, { encoding: 'utf-8' });
-    const writeStream = fs.createWriteStream(reserveDatabaseFile);
+    const readStream = fs.createReadStream(
+        path.resolve(process.cwd(), 'repository', databaseFile),
+        { encoding: 'utf-8' }
+    );
+    const writeStream = fs.createWriteStream(
+        path.resolve(process.cwd(), 'repository', reserveDatabaseFile)
+    );
 
     readStream.pipe(writeStream);
 

@@ -6,3 +6,6 @@ package-lock.json
 
 node_modules/
 
+/repository/database.json
+/repository/reserve.database.json
+
