@@ -13,6 +13,7 @@ const {
     loginBodyDTO,
 } = require('../../validators/auth-validators/login.validator');
 const { config } = require('dotenv');
+const HttpError = require('../../services/error-service/error.instance');
 const router = express.Router();
 config();
 
@@ -26,9 +27,7 @@ router.post(
         const { email, password } = req.body;
 
         if (!email || !password) {
-            const error = new Error('All fields are required');
-            error.status = 400;
-            return nextFunction(error);
+            return nextFunction(new HttpError('All fields are required', 400));
         }
 
         try {
@@ -39,22 +38,24 @@ router.post(
             );
 
             if (!currentUser) {
-                const error = new Error(
-                    `User with email '${email}' does not exist`
+                return nextFunction(
+                    new HttpError(
+                        `User with email '${email}' does not exist`,
+                        400
+                    )
                 );
-                error.status = 400;
-                return nextFunction(error);
             }
             const isMatch = await comparePasswords(
                 password,
                 currentUser.password
             );
             if (!isMatch) {
-                const error = new Error(
-                    `Failed login attempt for email: ${email}`
+                return nextFunction(
+                    new HttpError(
+                        `Failed login attempt for email: ${email}`,
+                        400
+                    )
                 );
-                error.status = 400;
-                return nextFunction(error);
             }
 
             const [accessToken, refreshToken] = await Promise.all([
@@ -86,8 +87,7 @@ router.post(
                 accessToken: accessToken,
             });
         } catch (error) {
-            error.status = 500;
-            return nextFunction(error);
+            return nextFunction(new HttpError(error.message, 500));
         }
     }
 );

@@ -9,6 +9,7 @@ const validateRequest = require('../../services/validate-service/validate.middle
 const {
     updatePostDTO,
 } = require('../../validators/post-validators/update.post.validator');
+const HttpError = require('../../services/error-service/error.instance');
 const router = express.Router();
 
 router.put(
@@ -21,11 +22,12 @@ router.put(
         const { title, description } = req.body;
 
         if (!title && !description) {
-            const error = new Error(
-                'One of these fields are suppose to be filled'
+            return nextFunction(
+                new HttpError(
+                    'One of these fields are suppose to be filled',
+                    400
+                )
             );
-            error.status = 400;
-            return nextFunction(error);
         }
         try {
             const database = await readDataFromFile();
@@ -35,17 +37,18 @@ router.put(
             );
 
             if (!currentPost) {
-                const error = new Error(`Post with id '${id}' does not exist`);
-                error.status = 400;
-                return nextFunction(error);
+                return nextFunction(
+                    new HttpError(`Post with id '${id}' does not exist`, 400)
+                );
             }
 
             if (currentPost.authorId !== req.user.id) {
-                const error = new Error(
-                    'You dont have permission to change this post'
+                return nextFunction(
+                    new HttpError(
+                        'You dont have permission to change this post',
+                        403
+                    )
                 );
-                error.status = 403;
-                return nextFunction(403);
             }
 
             if (title) currentPost.title = title;
@@ -63,8 +66,7 @@ router.put(
                 },
             });
         } catch (error) {
-            error.status = 500;
-            return nextFunction(500);
+            return nextFunction(new HttpError(error.message, 500));
         }
     }
 );

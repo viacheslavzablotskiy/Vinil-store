@@ -12,6 +12,7 @@ const validateRequest = require('../../services/validate-service/validate.middle
 const {
     registerBodyDTO,
 } = require('../../validators/auth-validators/register.validator');
+const HttpError = require('../../services/error-service/error.instance');
 const router = express.Router();
 
 router.post(
@@ -22,19 +23,18 @@ router.post(
         const { firstname, lastname, email, password } = req.body;
 
         if (!firstname || !lastname || !email || !password) {
-            const error = new Error('All fields are required');
-            error.status = 400;
-            return nextFunction(error);
+            return nextFunction(new HttpError('All fields are required', 400));
         }
         try {
             const database = await readDataFromFile();
 
             if (database.users.some((user) => user.email === email)) {
-                const error = new Error(
-                    `User with this email '${email}' already exists`
+                return nextFunction(
+                    new HttpError(
+                        `User with this email '${email}' already exists`,
+                        400
+                    )
                 );
-                error.status = 400;
-                return nextFunction(error);
             }
 
             const hashedPassword = await getHashedPassword(password);
@@ -57,8 +57,7 @@ router.post(
                 message: `User was '${firstname} ${lastname}' successfully created `,
             });
         } catch (error) {
-            error.status = 500;
-            return nextFunction(error);
+            return nextFunction(new HttpError(error.message, 500));
         }
     }
 );

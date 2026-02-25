@@ -2,6 +2,7 @@ const express = require('express');
 const authMiddlware = require('../../services/auth-services/auth.middleware');
 const { readDataFromFile } = require('../../repository/file.function');
 const logger = require('../../services/logger');
+const HttpError = require('../../services/error-service/error.instance');
 const router = express.Router();
 
 router.get('/v1/feed/posts', authMiddlware, async (req, res, nextFunction) => {
@@ -15,9 +16,7 @@ router.get('/v1/feed/posts', authMiddlware, async (req, res, nextFunction) => {
 
         for (const post of database.posts) {
             if (!userStore.has(post.authorId)) {
-                const error = new Error('Server error');
-                error.status = 500;
-                return nextFunction(error);
+                return nextFunction(new HttpError('Server error', 500));
             }
         }
 
@@ -37,8 +36,7 @@ router.get('/v1/feed/posts', authMiddlware, async (req, res, nextFunction) => {
             posts: resultsPosts,
         });
     } catch (error) {
-        error.status = 500;
-        return nextFunction(error);
+        return nextFunction(new HttpError(error.message, 500));
     }
 });
 

@@ -5,6 +5,7 @@ const {
     verifyToken,
     generateAccessToken,
 } = require('../../services/auth-services/token.functions');
+const HttpError = require('../../services/error-service/error.instance');
 const router = express.Router();
 config();
 
@@ -14,9 +15,7 @@ router.post('/v1/new_token', async (req, res, nextFunction) => {
     try {
         const refreshToken = req.cookies[refreshTokenName];
         if (!refreshToken) {
-            const error = new Error('Refresh token is missing');
-            error.status = 400;
-            return nextFunction(error);
+            return nextFunction(new HttpError('Refresh token is missing'));
         }
         const refreshTokenData = verifyToken(refreshToken);
 
@@ -28,8 +27,7 @@ router.post('/v1/new_token', async (req, res, nextFunction) => {
         logger.info('New access token was successfully created');
         res.status(201).json({ accessToken: newAccessToken });
     } catch (error) {
-        error.status = 500;
-        return nextFunction(error);
+        return nextFunction(new HttpError(error.message, 500));
     }
 });
 

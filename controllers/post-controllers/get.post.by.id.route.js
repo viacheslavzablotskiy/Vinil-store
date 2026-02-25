@@ -6,6 +6,7 @@ const validateRequest = require('../../services/validate-service/validate.middle
 const {
     getPostByIdDTO,
 } = require('../../validators/post-validators/get.post.by.id.validator');
+const HttpError = require('../../services/error-service/error.instance');
 const router = express.Router();
 
 router.get(
@@ -22,11 +23,12 @@ router.get(
             );
 
             if (!currentPost) {
-                const error = new Error(
-                    `Post with this id '${postId}' does not exist`
+                return nextFunction(
+                    new HttpError(
+                        `Post with this id '${postId}' does not exist`,
+                        400
+                    )
                 );
-                error.status = 400;
-                return nextFunction(error);
             }
 
             const authorUser = database.users.find(
@@ -45,8 +47,7 @@ router.get(
                 },
             });
         } catch (error) {
-            error.status = 500;
-            return nextFunction(error);
+            return nextFunction(new HttpError(error.message, 500));
         }
     }
 );

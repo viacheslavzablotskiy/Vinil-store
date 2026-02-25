@@ -6,6 +6,7 @@ const validateRequest = require('../../services/validate-service/validate.middle
 const {
     getUserByIdDTO,
 } = require('../../validators/profile-validators/get.user.by.id.validator');
+const HttpError = require('../../services/error-service/error.instance');
 const router = express.Router();
 
 router.get(
@@ -23,11 +24,12 @@ router.get(
             });
 
             if (!currentUser) {
-                const error = new Error(
-                    `User with this ${userId} does not exist`
+                return nextFunction(
+                    new HttpError(
+                        `User with this ${userId} does not exist`,
+                        400
+                    )
                 );
-                error.status = 400;
-                return nextFunction(error);
             }
 
             logger.info(`User with id '${userId}' was successfully  recieved`);
@@ -39,8 +41,7 @@ router.get(
                 },
             });
         } catch (error) {
-            error.status = 500;
-            return nextFunction(error);
+            return nextFunction(new HttpError(error.message, 500));
         }
     }
 );

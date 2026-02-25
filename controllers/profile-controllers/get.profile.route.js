@@ -2,6 +2,7 @@ const express = require('express');
 const logger = require('../../services/logger');
 const { readDataFromFile } = require('../../repository/file.function');
 const authMiddware = require('../../services/auth-services/auth.middleware');
+const HttpError = require('../../services/error-service/error.instance');
 const router = express.Router();
 
 router.get('/v1/profile', authMiddware, async (req, res, nextFunction) => {
@@ -12,9 +13,9 @@ router.get('/v1/profile', authMiddware, async (req, res, nextFunction) => {
         const currentUser = database.users.find((user) => user.id === id);
 
         if (!currentUser) {
-            const error = new Error(`User with id '${id}' does not exist`);
-            error.status = 400;
-            return nextFunction(error);
+            return nextFunction(
+                new HttpError(`User with id '${id}' does not exist`)
+            );
         }
 
         logger.info(`You successfuly got ${currentUser.email} profile`);
@@ -26,8 +27,7 @@ router.get('/v1/profile', authMiddware, async (req, res, nextFunction) => {
             },
         });
     } catch (error) {
-        error.status = 500;
-        return nextFunction(error);
+        return nextFunction(new HttpError(error.message, 500));
     }
 });
 

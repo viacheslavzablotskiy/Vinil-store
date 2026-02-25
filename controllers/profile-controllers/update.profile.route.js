@@ -11,6 +11,7 @@ const {
     updateProfileDTO,
 } = require('../../validators/profile-validators/update.profile.validator');
 const { config } = require('dotenv');
+const HttpError = require('../../services/error-service/error.instance');
 const router = express.Router();
 config();
 
@@ -26,11 +27,12 @@ router.put(
         const { id } = req.user;
 
         if (!firstname && !lastname) {
-            const error = new Error(
-                'One of these fields are suppose to be filled'
+            return nextFunction(
+                new HttpError(
+                    'One of these fields are suppose to be filled',
+                    400
+                )
             );
-            error.status = 400;
-            return nextFunction(error);
         }
 
         try {
@@ -38,9 +40,9 @@ router.put(
             const currentUser = database.users.find((user) => user.id === id);
 
             if (!currentUser) {
-                const error = new Error(`User with id '${id}' does not exist`);
-                error.status = 400;
-                return nextFunction(error);
+                return nextFunction(
+                    new HttpError(`User with id '${id}' does not exist`, 400)
+                );
             }
 
             if (firstname) currentUser.firstname = firstname;
@@ -61,8 +63,7 @@ router.put(
                 },
             });
         } catch (error) {
-            error.status = 500;
-            return nextFunction(error);
+            return nextFunction(new HttpError(error.message, 500));
         }
     }
 );

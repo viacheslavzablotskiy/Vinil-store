@@ -9,6 +9,7 @@ const validateRequest = require('../../services/validate-service/validate.middle
 const {
     deletePostDTO,
 } = require('../../validators/post-validators/delete.post.validator');
+const HttpError = require('../../services/error-service/error.instance');
 const router = express.Router();
 
 router.delete(
@@ -24,17 +25,18 @@ router.delete(
             const currentPost = database.posts.find((post) => post.id === id);
 
             if (!currentPost) {
-                const error = new Error(`Post with id '${id}' does not exist`);
-                error.status = 400;
-                return nextFunction(error);
+                return nextFunction(
+                    new HttpError(`Post with id '${id}' does not exist`, 400)
+                );
             }
 
             if (currentPost.authorId !== req.user.id) {
-                const error = new Error(
-                    'You dont have permission to change this post'
+                return nextFunction(
+                    new HttpError(
+                        'You dont have permission to change this post',
+                        403
+                    )
                 );
-                error.status = 403;
-                return nextFunction(error);
             }
 
             database.posts = database.posts.filter(
@@ -48,8 +50,7 @@ router.delete(
                 .status(200)
                 .json({ message: 'Post was successfully deleted' });
         } catch (error) {
-            error.status = 500;
-            return nextFunction(error);
+            return nextFunction(new HttpError(error.message, 500));
         }
     }
 );

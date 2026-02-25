@@ -10,6 +10,7 @@ const validateRequest = require('../../services/validate-service/validate.middle
 const {
     createPostDTO,
 } = require('../../validators/post-validators/create.post.validator');
+const HttpError = require('../../services/error-service/error.instance');
 const router = express.Router();
 
 router.post(
@@ -22,9 +23,7 @@ router.post(
         const { id } = req.user;
 
         if (!title || !description) {
-            const error = new Error('All fields are required');
-            error.status = 400;
-            return nextFunction(error);
+            return nextFunction(new HttpError('All fields are required', 400));
         }
 
         try {
@@ -32,9 +31,9 @@ router.post(
             const currentUser = database.users.find((user) => user.id === id);
 
             if (!currentUser) {
-                const error = new Error(`User with id '${id}' does not exist`);
-                error.status = 400;
-                return nextFunction(error);
+                return nextFunction(
+                    new HttpError(`User with id '${id}' does not exist`, 400)
+                );
             }
 
             const newPost = {
@@ -59,8 +58,7 @@ router.post(
                 },
             });
         } catch (error) {
-            error.status = 500;
-            return nextFunction(error);
+            return nextFunction(new HttpError(error.message, 500));
         }
     }
 );
