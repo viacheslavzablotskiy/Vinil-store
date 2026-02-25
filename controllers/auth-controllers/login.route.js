@@ -8,7 +8,7 @@ const {
 const {
     comparePasswords,
 } = require('../../services/auth-services/hashed.functions');
-const validateRequest = require('../../services/validate-service/validate.service');
+const validateRequest = require('../../services/validate-service//validate.middleware');
 const {
     loginBodyDTO,
 } = require('../../validators/auth-validators/login.validator');

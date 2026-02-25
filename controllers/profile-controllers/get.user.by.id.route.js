@@ -2,7 +2,7 @@ const express = require('express');
 const authMiddleware = require('../../services/auth-services/auth.middleware');
 const { readDataFromFile } = require('../../repository/file.function');
 const logger = require('../../services/logger');
-const validateRequest = require('../../services/validate-service/validate.service');
+const validateRequest = require('../../services/validate-service/validate.middleware');
 const {
     getUserByIdDTO,
 } = require('../../validators/profile-validators/get.user.by.id.validator');

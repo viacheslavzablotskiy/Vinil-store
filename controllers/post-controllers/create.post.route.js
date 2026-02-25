@@ -6,7 +6,7 @@ const {
 } = require('../../repository/file.function');
 const { v4: uuiv4 } = require('uuid');
 const logger = require('../../services/logger');
-const validateRequest = require('../../services/validate-service/validate.service');
+const validateRequest = require('../../services/validate-service/validate.middleware');
 const {
     createPostDTO,
 } = require('../../validators/post-validators/create.post.validator');

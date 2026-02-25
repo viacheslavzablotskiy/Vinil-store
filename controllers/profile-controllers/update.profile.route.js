@@ -6,7 +6,7 @@ const {
     readDataFromFile,
     writeDataInFile,
 } = require('../../repository/file.function');
-const validateRequest = require('../../services/validate-service/validate.service');
+const validateRequest = require('../../services/validate-service/validate.middleware');
 const {
     updateProfileDTO,
 } = require('../../validators/profile-validators/update.profile.validator');

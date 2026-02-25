@@ -10,11 +10,11 @@ const reserveDatabaseFile =
 
 function bacUpScript() {
     const readStream = fs.createReadStream(
-        path.resolve(process.cwd(), 'repository', databaseFile),
+        path.resolve(process.cwd(), databaseFile),
         { encoding: 'utf-8' }
     );
     const writeStream = fs.createWriteStream(
-        path.resolve(process.cwd(), 'repository', reserveDatabaseFile)
+        path.resolve(process.cwd(), reserveDatabaseFile)
     );
 
     readStream.pipe(writeStream);

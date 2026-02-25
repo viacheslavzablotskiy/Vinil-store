@@ -10,7 +10,7 @@ async function readDataFromFile() {
         let data = '';
 
         const readStream = fs.createReadStream(
-            path.resolve(process.cwd(), 'repository', databaseFile),
+            path.resolve(process.cwd(), databaseFile),
             {
                 encoding: 'utf-8',
             }
@@ -37,7 +37,7 @@ async function readDataFromFile() {
 async function writeDataInFile(data) {
     return new Promise((resolve, reject) => {
         const writeStream = fs.createWriteStream(
-            path.resolve(process.cwd(), 'repository', databaseFile),
+            path.resolve(process.cwd(), databaseFile),
             {
                 encoding: 'utf-8',
             }

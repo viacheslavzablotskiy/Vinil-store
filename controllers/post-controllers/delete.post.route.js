@@ -5,7 +5,7 @@ const {
     readDataFromFile,
     writeDataInFile,
 } = require('../../repository/file.function');
-const validateRequest = require('../../services/validate-service/validate.service');
+const validateRequest = require('../../services/validate-service/validate.middleware');
 const {
     deletePostDTO,
 } = require('../../validators/post-validators/delete.post.validator');
