@@ -1,13 +1,13 @@
 {
     "paths": {
-        "/v1/update_post/{id}": {
-            "put": {
+        "/v1/post/update/{postId}": {
+            "patch": {
                 "summary": "Update a post created by the authenticated user",
                 "tags": ["Post"],
                 "parameters": [
                     {
                         "in": "path",
-                        "name": "id",
+                        "name": "postId",
                         "required": true,
                         "schema": {
                             "type": "string"

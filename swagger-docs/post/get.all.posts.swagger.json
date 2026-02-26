@@ -1,6 +1,6 @@
 {
     "paths": {
-        "/v1/feed/posts": {
+        "/v1/post/all_posts": {
             "get": {
                 "summary": "Get all posts",
                 "tags": ["Post"],

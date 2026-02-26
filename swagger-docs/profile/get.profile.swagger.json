@@ -1,6 +1,6 @@
 {
     "paths": {
-        "/v1/profile": {
+        "/v1/user/my_profile": {
             "get": {
                 "summary": "Get authenticated user's profile",
                 "tags": ["Profile"],

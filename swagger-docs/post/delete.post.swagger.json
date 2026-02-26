@@ -1,13 +1,13 @@
 {
     "paths": {
-        "/v1/delete_post/{id}": {
+        "/v1/post/delete/{postId}": {
             "delete": {
                 "summary": "Delete a post created by the authenticated user",
                 "tags": ["Post"],
                 "parameters": [
                     {
                         "in": "path",
-                        "name": "id",
+                        "name": "postId",
                         "required": true,
                         "schema": {
                             "type": "string"

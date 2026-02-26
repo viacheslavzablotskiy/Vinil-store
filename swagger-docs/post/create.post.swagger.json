@@ -1,6 +1,6 @@
 {
     "paths": {
-        "/v1/create_post": {
+        "/v1/post/create": {
             "post": {
                 "summary": "Create a new post",
                 "tags": ["Post"],

@@ -1,6 +1,6 @@
 {
     "paths": {
-        "/v1/login": {
+        "/v1/auth/login": {
             "post": {
                 "summary": "Login user",
                 "tags": ["Auth"],

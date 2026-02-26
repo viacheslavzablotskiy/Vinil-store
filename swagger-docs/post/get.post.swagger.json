@@ -1,6 +1,6 @@
 {
     "paths": {
-        "/v1/posts": {
+        "/v1/post/my_posts": {
             "get": {
                 "summary": "Get all posts created by the authenticated user",
                 "tags": ["Post"],

@@ -1,6 +1,6 @@
 {
     "paths": {
-        "/v1/logout": {
+        "/v1/auth/logout": {
             "post": {
                 "summary": "Logout user and clear refresh token cookie",
                 "tags": ["Auth"],

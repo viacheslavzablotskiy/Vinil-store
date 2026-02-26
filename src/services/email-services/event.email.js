@@ -2,9 +2,15 @@ const EventEmitter = require('events');
 const { config } = require('dotenv');
 const logger = require('../logger');
 const nodemailer = require('nodemailer');
+const HttpError = require('../error-service/error.instance');
 config();
 
 const emailChannelName = process.env.EMAIL_CHANNEL_NAME || 'profileUpdated';
+
+const user = process.env.SMTP_USER;
+const pass = process.env.SMTP_PASS;
+if (!user | !pass) new HttpError('You dont provide the email or app password');
+
 const myEmitter = new EventEmitter();
 
 const transporter = nodemailer.createTransport({
@@ -12,8 +18,8 @@ const transporter = nodemailer.createTransport({
     port: process.env.SMTP_PORT || '587',
     secure: false,
     auth: {
-        user: process.env.SMTP_USER || 'zlava.mag@gmail.com',
-        pass: process.env.SMTP_PASS || '',
+        user: user,
+        pass: pass,
     },
 });
 

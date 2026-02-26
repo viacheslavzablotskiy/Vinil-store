@@ -1,6 +1,6 @@
 {
     "paths": {
-        "/v1/posts/{postId}": {
+        "/v1/post/{postId}": {
             "get": {
                 "summary": "Get post by postId",
                 "tags": ["Post"],

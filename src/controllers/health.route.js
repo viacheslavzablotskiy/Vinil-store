@@ -1,5 +1,5 @@
 const express = require('express');
-const packageJsonObject = require('../package.json');
+const packageJsonObject = require('../../package.json');
 const logger = require('../services/logger');
 const router = express.Router();
 

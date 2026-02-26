@@ -1,7 +1,7 @@
 {
     "paths": {
-        "/v1/profile/update": {
-            "put": {
+        "/v1/user/update_profile": {
+            "patch": {
                 "summary": "Update authenticated user's profile",
                 "tags": ["Profile"],
                 "requestBody": {
