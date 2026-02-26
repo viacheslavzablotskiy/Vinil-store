@@ -6,7 +6,7 @@ module.exports = function validateRequest(req, res, nextFunction) {
     if (!errors.isEmpty()) {
         const message = errors
             .array()
-            .map((err) => `${err.param}: ${err.msg}`)
+            .map((err) => `${err.type}: ${err.msg}`)
             .join(', ');
         const error = new HttpError(message, 400);
         return nextFunction(error);
