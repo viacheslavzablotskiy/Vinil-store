@@ -1,8 +1,8 @@
 const HttpError = require('../services/error-service/error.instance');
 const {
     getUserProfile,
-    getUserByIds,
-    updateProfiles,
+    getProfileOne,
+    updateMyProfiles,
 } = require('../providers/user.provider');
 const logger = require('../services/logger');
 
@@ -30,7 +30,7 @@ exports.getProfileById = async function (req, res, nextFunction) {
     const { userId } = req.params;
 
     try {
-        const currentUser = await getUserByIds(userId);
+        const currentUser = await getProfileOne(userId);
         logger.info(`User with id '${userId}' was successfully  recieved`);
         res.status(200).json({
             user: {
@@ -52,7 +52,7 @@ exports.updateProfile = async function (req, res, nextFunction) {
     const { firstname, lastname } = req.body;
 
     try {
-        const currentUser = await updateProfiles(firstname, lastname, id);
+        const currentUser = await updateMyProfiles(firstname, lastname, id);
 
         logger.info(`Profile '${currentUser.email}' was successfully updated`);
         res.status(200).json({

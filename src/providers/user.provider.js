@@ -17,7 +17,7 @@ exports.getUserProfile = async function (userId) {
     return currentUser;
 };
 
-exports.getUserByIds = async function (userId) {
+exports.getProfileOne = async function (userId) {
     const database = await readDataFromFile();
 
     const currentUser = database.users.find((user) => {
@@ -31,7 +31,7 @@ exports.getUserByIds = async function (userId) {
     return currentUser;
 };
 
-exports.updateProfiles = async function (firstname, lastname, userId) {
+exports.updateMyProfiles = async function (firstname, lastname, userId) {
     const database = await readDataFromFile();
     const currentUser = database.users.find((user) => user.id === userId);
 
