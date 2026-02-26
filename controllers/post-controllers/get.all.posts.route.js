@@ -1,11 +1,11 @@
 const express = require('express');
-const authMiddlware = require('../../services/auth-services/auth.middleware');
+const authMiddleware = require('../../services/auth-services/auth.middleware');
 const { readDataFromFile } = require('../../repository/file.function');
 const logger = require('../../services/logger');
 const HttpError = require('../../services/error-service/error.instance');
 const router = express.Router();
 
-router.get('/v1/feed/posts', authMiddlware, async (req, res, nextFunction) => {
+router.get('/v1/feed/posts', authMiddleware, async (req, res, nextFunction) => {
     try {
         const database = await readDataFromFile();
         const userStore = new Map(

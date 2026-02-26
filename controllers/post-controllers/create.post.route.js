@@ -1,5 +1,5 @@
 const express = require('express');
-const authMiddware = require('../../services/auth-services/auth.middleware');
+const authMiddleware = require('../../services/auth-services/auth.middleware');
 const {
     readDataFromFile,
     writeDataInFile,
@@ -15,7 +15,7 @@ const router = express.Router();
 
 router.post(
     '/v1/create_post',
-    authMiddware,
+    authMiddleware,
     createPostDTO,
     validateRequest,
     async (req, res, nextFunction) => {

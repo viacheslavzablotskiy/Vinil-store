@@ -1,6 +1,6 @@
 const express = require('express');
 const logger = require('../../services/logger');
-const authMiddware = require('../../services/auth-services/auth.middleware');
+const authMiddleware = require('../../services/auth-services/auth.middleware');
 const emitter = require('../../services/email-services/event.email');
 const {
     readDataFromFile,
@@ -19,7 +19,7 @@ const emailChannelName = process.env.EMAIL_CHANNEL_NAME || 'profileUpdated';
 
 router.put(
     '/v1/profile/update',
-    authMiddware,
+    authMiddleware,
     updateProfileDTO,
     validateRequest,
     async (req, res, nextFunction) => {

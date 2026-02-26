@@ -1,5 +1,5 @@
 const express = require('express');
-const authMiddware = require('../../services/auth-services/auth.middleware');
+const authMiddleware = require('../../services/auth-services/auth.middleware');
 const logger = require('../../services/logger');
 const {
     readDataFromFile,
@@ -14,7 +14,7 @@ const router = express.Router();
 
 router.delete(
     '/v1/delete_post/:id',
-    authMiddware,
+    authMiddleware,
     deletePostDTO,
     validateRequest,
     async (req, res, nextFunction) => {
