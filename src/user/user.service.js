@@ -1,9 +1,9 @@
-const HttpError = require('../services/error-service/error.instance');
+const HttpError = require('../utils/error.instance');
 const {
     readDataFromFile,
     writeDataInFile,
 } = require('../repository/file.function');
-const emitter = require('../services/email-services/event.email');
+const emitter = require('../utils/event.email');
 
 const emailChannelName = process.env.EMAIL_CHANNEL_NAME || 'profileUpdated';
 

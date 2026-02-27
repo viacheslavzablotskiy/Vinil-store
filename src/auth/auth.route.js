@@ -5,8 +5,8 @@ const {
     registerUser,
     newToken,
 } = require('./auth.controller');
-const authMiddleware = require('../services/auth-services/auth.middleware');
-const validateRequest = require('../services/validate.middleware');
+const authMiddleware = require('../middlewares/auth.middleware');
+const validateRequest = require('../middlewares/validate.middleware');
 const {
     loginBodyDTO,
     registerBodyDTO,

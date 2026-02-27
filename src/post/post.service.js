@@ -1,4 +1,4 @@
-const HttpError = require('../services/error-service/error.instance');
+const HttpError = require('../utils/error.instance');
 const {
     readDataFromFile,
     writeDataInFile,

@@ -1,5 +1,5 @@
-const logger = require('../logger');
-const HttpError = require('./error.instance');
+const logger = require('../utils/logger');
+const HttpError = require('../utils/error.instance');
 
 module.exports = function errorHandler(err, req, res, nextFunction) {
     if (err instanceof HttpError) {

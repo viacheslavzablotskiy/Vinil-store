@@ -1,5 +1,5 @@
-const HttpError = require('../error-service/error.instance');
-const { verifyToken } = require('./token.functions');
+const HttpError = require('../utils/error.instance');
+const { verifyToken } = require('../utils/token.functions');
 
 module.exports = function authMiddlware(req, res, nextFunction) {
     try {

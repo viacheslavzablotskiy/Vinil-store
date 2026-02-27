@@ -1,12 +1,12 @@
-const HttpError = require('../services/error-service/error.instance');
+const HttpError = require('../utils/error.instance');
 const {
     comparePasswords,
     getHashedPassword,
-} = require('../services/auth-services/hashed.functions');
+} = require('../utils/hashed.functions');
 const {
     generateAccessToken,
     generateRefreshToken,
-} = require('../services/auth-services/token.functions');
+} = require('../utils/token.functions');
 const {
     readDataFromFile,
     writeDataInFile,

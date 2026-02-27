@@ -1,5 +1,5 @@
 const { validationResult } = require('express-validator');
-const HttpError = require('./error-service/error.instance');
+const HttpError = require('../utils/error.instance');
 module.exports = function validateRequest(req, res, nextFunction) {
     const errors = validationResult(req);
 

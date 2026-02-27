@@ -1,11 +1,11 @@
-const logger = require('./services/logger');
+const logger = require('./utils/logger');
 const { config } = require('dotenv');
 const swaggerUi = require('swagger-ui-express');
 const cookieParser = require('cookie-parser');
 const express = require('express');
 const app = express();
-const swaggerSetUp = require('./services/swagger-load/swagger.paths');
-const errorHandler = require('./services/error-service/error.middleware');
+const swaggerSetUp = require('./utils/swagger.load');
+const errorHandler = require('./middlewares/error.middleware');
 const healthRoute = require('./auth/health.route');
 const userRoutes = require('./user/user.route');
 const authRoutes = require('./auth/auth.route');

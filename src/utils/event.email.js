@@ -1,8 +1,8 @@
 const EventEmitter = require('events');
 const { config } = require('dotenv');
-const logger = require('../logger');
+const logger = require('./logger');
 const nodemailer = require('nodemailer');
-const HttpError = require('../error-service/error.instance');
+const HttpError = require('./error.instance');
 config();
 
 const emailChannelName = process.env.EMAIL_CHANNEL_NAME || 'profileUpdated';

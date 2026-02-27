@@ -1,10 +1,10 @@
-const HttpError = require('../services/error-service/error.instance');
+const HttpError = require('../utils/error.instance');
 const {
     getUserProfile,
     getProfileOne,
     updateMyProfiles,
 } = require('./user.service');
-const logger = require('../services/logger');
+const logger = require('../utils/logger');
 
 exports.getProfile = async function (req, res, nextFunction) {
     const { id } = req.user;

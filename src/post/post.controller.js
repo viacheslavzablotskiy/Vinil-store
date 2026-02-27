@@ -1,4 +1,4 @@
-const HttpError = require('../services/error-service/error.instance');
+const HttpError = require('../utils/error.instance');
 const {
     createOne,
     updateOne,
@@ -7,7 +7,7 @@ const {
     deleteOne,
     getMyMany,
 } = require('./post.service');
-const logger = require('../services/logger');
+const logger = require('../utils/logger');
 
 exports.createNewPost = async function (req, res, nextFunction) {
     try {

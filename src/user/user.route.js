@@ -4,12 +4,12 @@ const {
     getProfileById,
     updateProfile,
 } = require('./user.controller');
-const authMiddleware = require('../services/auth-services/auth.middleware');
+const authMiddleware = require('../middlewares/auth.middleware');
 const {
     getUserByIdDTO,
     updateProfileDTO,
 } = require('./validators/user.valiation');
-const validateRequest = require('../services/validate.middleware');
+const validateRequest = require('../middlewares/validate.middleware');
 const router = express.Router();
 
 router.get('/my_profile', authMiddleware, getProfile);

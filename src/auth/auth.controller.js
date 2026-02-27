@@ -1,10 +1,10 @@
-const HttpError = require('../services/error-service/error.instance');
+const HttpError = require('../utils/error.instance');
 const { login, registration } = require('./auth.service');
-const logger = require('../services/logger');
+const logger = require('../utils/logger');
 const {
     verifyToken,
     generateAccessToken,
-} = require('../services/auth-services/token.functions');
+} = require('../utils/token.functions');
 const refreshTokenName = process.env.REFRESH_TOKEN_NAME || 'refreshToken';
 
 exports.loginUser = async function (req, res, nextFunction) {
