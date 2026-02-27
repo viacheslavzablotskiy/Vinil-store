@@ -11,7 +11,7 @@ module.exports = function errorHandler(err, req, res, nextFunction) {
 
     logger.error(message);
 
-    res.status(status).json({
+    return res.status(status).json({
         message: message,
     });
 };
