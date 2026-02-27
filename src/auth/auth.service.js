@@ -52,8 +52,9 @@ exports.registration = async function (firstname, lastname, email, password) {
     const database = await readDataFromFile();
 
     if (database.users.some((user) => user.email === email)) {
-        return nextFunction(
-            new HttpError(`User with this email '${email}' already exists`, 400)
+        throw new HttpError(
+            `User with this email '${email}' already exists`,
+            400
         );
     }
 
