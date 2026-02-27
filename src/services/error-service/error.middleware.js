@@ -6,10 +6,10 @@ module.exports = function errorHandler(err, req, res, nextFunction) {
         return res.status(err.status).json({ message: err.message });
     }
 
-    logger.error(err.message || 'Server error');
-
     const status = err.status || 500;
     const message = err.message || 'Server error';
+
+    logger.error(message);
 
     res.status(status).json({
         message: message,

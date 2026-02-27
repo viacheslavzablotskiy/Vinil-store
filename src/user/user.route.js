@@ -3,12 +3,12 @@ const {
     getProfile,
     getProfileById,
     updateProfile,
-} = require('../controllers/user.controller');
+} = require('./user.controller');
 const authMiddleware = require('../services/auth-services/auth.middleware');
 const {
     getUserByIdDTO,
     updateProfileDTO,
-} = require('../validators/user.valiation');
+} = require('./validators/user.valiation');
 const validateRequest = require('../services/validate.middleware');
 const router = express.Router();
 

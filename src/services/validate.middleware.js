@@ -8,8 +8,7 @@ module.exports = function validateRequest(req, res, nextFunction) {
             .array()
             .map((err) => `${err.type}: ${err.msg}`)
             .join(', ');
-        const error = new HttpError(message, 400);
-        return nextFunction(error);
+        return nextFunction(new HttpError(message, 400));
     }
 
     nextFunction();

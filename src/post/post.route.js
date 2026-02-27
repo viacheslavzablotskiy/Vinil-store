@@ -6,14 +6,14 @@ const {
     getMyPosts,
     getPostById,
     deletePosts,
-} = require('../controllers/post.controller');
+} = require('./post.controller');
 const authMiddleware = require('../services/auth-services/auth.middleware');
 const {
     getPostByIdDTO,
     deletePostDTO,
     updatePostDTO,
     createPostDTO,
-} = require('../validators/post.validation');
+} = require('./validators/post.validation');
 const validateRequest = require('../services/validate.middleware');
 const router = express.Router();
 

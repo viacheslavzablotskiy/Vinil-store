@@ -3,7 +3,7 @@ const {
     getUserProfile,
     getProfileOne,
     updateMyProfiles,
-} = require('../providers/user.provider');
+} = require('./user.service');
 const logger = require('../services/logger');
 
 exports.getProfile = async function (req, res, nextFunction) {
@@ -19,10 +19,7 @@ exports.getProfile = async function (req, res, nextFunction) {
             },
         });
     } catch (error) {
-        if (error instanceof HttpError) {
-            return nextFunction(new HttpError(error.message, error.status));
-        }
-        return nextFunction(new HttpError(String(error), 500));
+        return nextFunction(new HttpError(error.message, error.status));
     }
 };
 
@@ -40,10 +37,7 @@ exports.getProfileById = async function (req, res, nextFunction) {
             },
         });
     } catch (error) {
-        if (error instanceof HttpError) {
-            return nextFunction(new HttpError(error.message, error.status));
-        }
-        return nextFunction(new HttpError(String(error), 500));
+        return nextFunction(new HttpError(error.message, error.status));
     }
 };
 
@@ -63,9 +57,6 @@ exports.updateProfile = async function (req, res, nextFunction) {
             },
         });
     } catch (error) {
-        if (error instanceof HttpError) {
-            return nextFunction(new HttpError(error.message, error.status));
-        }
-        return nextFunction(new HttpError(String(error), 500));
+        return nextFunction(new HttpError(error.message, error.status));
     }
 };

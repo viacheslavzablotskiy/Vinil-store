@@ -1,5 +1,5 @@
 const HttpError = require('../services/error-service/error.instance');
-const { login, registration } = require('../providers/auth.provider');
+const { login, registration } = require('./auth.service');
 const logger = require('../services/logger');
 const {
     verifyToken,
@@ -47,10 +47,7 @@ exports.registerUser = async function (req, res, nextFunction) {
             message: `User was '${registeredUser.firstname} ${registeredUser.lastname}' successfully created `,
         });
     } catch (error) {
-        if (error instanceof HttpError) {
-            return nextFunction(new HttpError(error.message, error.status));
-        }
-        return nextFunction(new HttpError(String(error)));
+        return nextFunction(new HttpError(error.message, error.status));
     }
 };
 
@@ -69,10 +66,7 @@ exports.logoutUser = function (req, res, nextFunction) {
         logger.info('You has successfully logged out');
         res.status(200).json({ message: 'You has successfully logged out' });
     } catch (error) {
-        if (error instanceof HttpError) {
-            return nextFunction(new HttpError(error.message, error.status));
-        }
-        return nextFunction(new HttpError(String(error), 500));
+        return nextFunction(new HttpError(error.message, error.status));
     }
 };
 
@@ -91,9 +85,6 @@ exports.newToken = function (req, res, nextFunction) {
         logger.info('New access token was successfully created');
         res.status(201).json({ accessToken: newAccessToken });
     } catch (error) {
-        if (error instanceof HttpError) {
-            return nextFunction(new HttpError(error.message, error.status));
-        }
-        return nextFunction(new HttpError(String(error), 500));
+        return nextFunction(new HttpError(error.message, error.status));
     }
 };

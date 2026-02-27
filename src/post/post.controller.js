@@ -6,7 +6,7 @@ const {
     findById,
     deleteOne,
     getMyMany,
-} = require('../providers/post.provider');
+} = require('./post.service');
 const logger = require('../services/logger');
 
 exports.createNewPost = async function (req, res, nextFunction) {
@@ -26,10 +26,7 @@ exports.createNewPost = async function (req, res, nextFunction) {
             },
         });
     } catch (error) {
-        if (error instanceof HttpError) {
-            return nextFunction(new HttpError(error.message, error.status));
-        }
-        return nextFunction(new HttpError(String(error), 500));
+        return nextFunction(new HttpError(error.message, error.status));
     }
 };
 
@@ -49,10 +46,7 @@ exports.updatedPost = async function (req, res, nextFunction) {
             },
         });
     } catch (error) {
-        if (error instanceof HttpError) {
-            return nextFunction(new HttpError(error.message, error.status));
-        }
-        return nextFunction(new HttpError(String(error), 500));
+        return nextFunction(new HttpError(error.message, error.status));
     }
 };
 
@@ -64,10 +58,7 @@ exports.getAllPosts = async function (req, res, nextFunction) {
             posts: allPosts,
         });
     } catch (error) {
-        if (error instanceof HttpError) {
-            return nextFunction(new HttpError(error.message, error.status));
-        }
-        return nextFunction(new HttpError(String(error), 500));
+        return nextFunction(new HttpError(error.message, error.status));
     }
 };
 
@@ -87,10 +78,7 @@ exports.getPostById = async function (req, res, nextFunction) {
             },
         });
     } catch (error) {
-        if (error instanceof HttpError) {
-            return nextFunction(new HttpError(error.message, error.status));
-        }
-        return nextFunction(new HttpError(String(error), 500));
+        return nextFunction(new HttpError(error.message, error.status));
     }
 };
 
@@ -103,10 +91,7 @@ exports.getMyPosts = async function (req, res, nextFunction) {
         logger.info('Posts created by current user was successfully received');
         res.status(200).json({ posts: myPosts });
     } catch (error) {
-        if (error instanceof HttpError) {
-            return nextFunction(new HttpError(error.message, error.status));
-        }
-        return nextFunction(new HttpError(String(error), 500));
+        return nextFunction(new HttpError(error.message, error.status));
     }
 };
 
@@ -121,9 +106,6 @@ exports.deletePosts = async function (req, res, nextFunction) {
             .status(200)
             .json({ message: 'Post was successfully deleted' });
     } catch (error) {
-        if (error instanceof HttpError) {
-            return nextFunction(new HttpError(error.message, error.status));
-        }
-        return nextFunction(new HttpError(String(error), 500));
+        return nextFunction(new HttpError(error.message, error.status));
     }
 };

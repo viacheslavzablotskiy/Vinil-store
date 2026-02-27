@@ -5,7 +5,7 @@ module.exports = function authMiddlware(req, res, nextFunction) {
     try {
         const authHeaders = req.headers.authorization;
         if (!authHeaders || !authHeaders.startsWith('Bearer ')) {
-            return nextFunction(new HttpError('Not authorized', 401));
+            throw new HttpError('Not authorized', 401);
         }
 
         const token = authHeaders.split(' ')[1];

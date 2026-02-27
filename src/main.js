@@ -6,10 +6,10 @@ const express = require('express');
 const app = express();
 const swaggerSetUp = require('./services/swagger-load/swagger.paths');
 const errorHandler = require('./services/error-service/error.middleware');
-const healthRoute = require('./controllers/health.route');
-const userRoutes = require('./routes/user.route');
-const authRoutes = require('./routes/auth.route');
-const postRoutes = require('./routes/post.route');
+const healthRoute = require('./auth/health.route');
+const userRoutes = require('./user/user.route');
+const authRoutes = require('./auth/auth.route');
+const postRoutes = require('./post/post.route');
 config();
 
 const port = process.env.PORT || 3000;

@@ -4,13 +4,13 @@ const {
     logoutUser,
     registerUser,
     newToken,
-} = require('../controllers/auth.controller');
+} = require('./auth.controller');
 const authMiddleware = require('../services/auth-services/auth.middleware');
 const validateRequest = require('../services/validate.middleware');
 const {
     loginBodyDTO,
     registerBodyDTO,
-} = require('../validators/auth.validation');
+} = require('./validators/auth.validation');
 const router = express.Router();
 
 router.post('/login', loginBodyDTO, validateRequest, loginUser);
