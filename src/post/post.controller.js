@@ -102,9 +102,7 @@ exports.deletePosts = async function (req, res, nextFunction) {
     try {
         await deleteOne(id, postId);
         logger.info(`Post '${id}' was successfully deleted`);
-        return res
-            .status(200)
-            .json({ message: 'Post was successfully deleted' });
+        res.status(200).json({ message: 'Post was successfully deleted' });
     } catch (error) {
         return nextFunction(error);
     }
