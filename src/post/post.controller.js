@@ -26,7 +26,7 @@ exports.createNewPost = async function (req, res, nextFunction) {
             },
         });
     } catch (error) {
-        return nextFunction(new HttpError(error.message, error.status));
+        return nextFunction(error);
     }
 };
 
@@ -46,7 +46,7 @@ exports.updatedPost = async function (req, res, nextFunction) {
             },
         });
     } catch (error) {
-        return nextFunction(new HttpError(error.message, error.status));
+        return nextFunction(error);
     }
 };
 
@@ -58,7 +58,7 @@ exports.getAllPosts = async function (req, res, nextFunction) {
             posts: allPosts,
         });
     } catch (error) {
-        return nextFunction(new HttpError(error.message, error.status));
+        return nextFunction(error);
     }
 };
 
@@ -78,7 +78,7 @@ exports.getPostById = async function (req, res, nextFunction) {
             },
         });
     } catch (error) {
-        return nextFunction(new HttpError(error.message, error.status));
+        return nextFunction(error);
     }
 };
 
@@ -91,7 +91,7 @@ exports.getMyPosts = async function (req, res, nextFunction) {
         logger.info('Posts created by current user was successfully received');
         res.status(200).json({ posts: myPosts });
     } catch (error) {
-        return nextFunction(new HttpError(error.message, error.status));
+        return nextFunction(error);
     }
 };
 
@@ -106,6 +106,6 @@ exports.deletePosts = async function (req, res, nextFunction) {
             .status(200)
             .json({ message: 'Post was successfully deleted' });
     } catch (error) {
-        return nextFunction(new HttpError(error.message, error.status));
+        return nextFunction(error);
     }
 };

@@ -19,7 +19,7 @@ exports.getProfile = async function (req, res, nextFunction) {
             },
         });
     } catch (error) {
-        return nextFunction(new HttpError(error.message, error.status));
+        return nextFunction(error);
     }
 };
 
@@ -37,7 +37,7 @@ exports.getProfileById = async function (req, res, nextFunction) {
             },
         });
     } catch (error) {
-        return nextFunction(new HttpError(error.message, error.status));
+        return nextFunction(error);
     }
 };
 
@@ -57,6 +57,6 @@ exports.updateProfile = async function (req, res, nextFunction) {
             },
         });
     } catch (error) {
-        return nextFunction(new HttpError(error.message, error.status));
+        return nextFunction(error);
     }
 };

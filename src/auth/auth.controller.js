@@ -24,10 +24,7 @@ exports.loginUser = async function (req, res, nextFunction) {
 
         res.status(200).json(otherData);
     } catch (error) {
-        if (error instanceof HttpError) {
-            return nextFunction(new HttpError(error.message, error.status));
-        }
-        return nextFunction(new HttpError(String(error), 500));
+        return nextFunction(error);
     }
 };
 
@@ -47,7 +44,7 @@ exports.registerUser = async function (req, res, nextFunction) {
             message: `User was '${registeredUser.firstname} ${registeredUser.lastname}' successfully created `,
         });
     } catch (error) {
-        return nextFunction(new HttpError(error.message, error.status));
+        return nextFunction(error);
     }
 };
 
@@ -66,7 +63,7 @@ exports.logoutUser = function (req, res, nextFunction) {
         logger.info('You has successfully logged out');
         res.status(200).json({ message: 'You has successfully logged out' });
     } catch (error) {
-        return nextFunction(new HttpError(error.message, error.status));
+        return nextFunction(error);
     }
 };
 
@@ -85,6 +82,6 @@ exports.newToken = function (req, res, nextFunction) {
         logger.info('New access token was successfully created');
         res.status(201).json({ accessToken: newAccessToken });
     } catch (error) {
-        return nextFunction(new HttpError(error.message, error.status));
+        return nextFunction(error);
     }
 };

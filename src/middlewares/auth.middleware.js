@@ -17,6 +17,6 @@ module.exports = function authMiddlware(req, res, nextFunction) {
 
         nextFunction();
     } catch (error) {
-        nextFunction(new HttpError(error.message, error.status));
+        nextFunction(error);
     }
 };
