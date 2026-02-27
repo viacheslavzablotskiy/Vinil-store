@@ -10,7 +10,7 @@ exports.createOne = async function (title, description, authorId) {
     const currentUser = database.users.find((user) => user.id === authorId);
 
     if (!currentUser) {
-        throw new HttpError(`User with id '${id}' does not exist`, 400);
+        throw new HttpError(`User with id '${authorId}' does not exist`, 400);
     }
 
     const newPost = {
@@ -37,8 +37,11 @@ exports.updateOne = async function (title, description, postId, userId) {
     const currentUser = database.users.find((user) => user.id === userId);
 
     if (!currentPost) {
-        throw new HttpError(`Post with id '${id}' does not exist`, 400);
+        throw new HttpError(`Post with id '${postId}' does not exist`, 400);
     }
+
+    if (!currentUser)
+        throw new HttpError(`User with this id '${userId}' does not exist`);
 
     if (currentPost.authorId !== userId) {
         throw new HttpError(
@@ -75,6 +78,8 @@ exports.getMany = async function () {
     const resultsPosts = database.posts.map((post) => {
         const author = userStore.get(post.authorId);
 
+        if (!author) throw new HttpError('Dabase error', 500);
+
         return {
             title: post.title,
             description: post.description,
@@ -99,6 +104,12 @@ exports.findById = async function (postId) {
     const authorUser = database.users.find(
         (user) => user.id === currentPost.authorId
     );
+
+    if (!authorUser)
+        throw new HttpError(
+            `User with id '${currentPost.authorId}' does not exist`,
+            400
+        );
     return {
         post: currentPost,
         author: authorUser,
@@ -134,7 +145,7 @@ exports.deleteOne = async function (userId, postId) {
     const currentPost = database.posts.find((post) => post.id === postId);
 
     if (!currentPost) {
-        throw new HttpError(`Post with id '${id}' does not exist`, 400);
+        throw new HttpError(`Post with id '${postId}' does not exist`, 400);
     }
 
     if (currentPost.authorId !== userId) {

@@ -13,7 +13,7 @@ exports.loginUser = async function (req, res, nextFunction) {
     try {
         const { refreshToken, ...otherData } = await login(email, password);
 
-        logger.info(`${otherData.email} was successfully logged in`);
+        logger.info(`${otherData.user.email} was successfully logged in`);
 
         res.cookie(refreshTokenName, refreshToken, {
             httpOnly: true,
@@ -51,7 +51,7 @@ exports.registerUser = async function (req, res, nextFunction) {
 exports.logoutUser = function (req, res, nextFunction) {
     try {
         if (!req.user) {
-            return nextFunction(new HttpError('You are not authorizated'));
+            return nextFunction(new HttpError('You are not authorizated', 401));
         }
 
         res.clearCookie(refreshTokenName, {
@@ -71,7 +71,7 @@ exports.newToken = function (req, res, nextFunction) {
     try {
         const refreshToken = req.cookies[refreshTokenName];
         if (!refreshToken) {
-            return nextFunction(new HttpError('Refresh token is missing'));
+            return nextFunction(new HttpError('Refresh token is missing', 400));
         }
         const refreshTokenData = verifyToken(refreshToken);
 

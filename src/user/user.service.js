@@ -11,7 +11,7 @@ exports.getUserProfile = async function (userId) {
     const database = await readDataFromFile();
     const currentUser = database.users.find((user) => user.id === userId);
     if (!currentUser) {
-        throw new HttpError(`User with id '${userId}' does not exist`);
+        throw new HttpError(`User with id '${userId}' does not exist`, 400);
     }
 
     return currentUser;
