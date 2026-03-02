@@ -1,0 +1,13 @@
+.env
+
+*.log
+
+dist
+
+package-lock.json
+
+node_modules/
+
+database.json
+reserve.database.json
+
