@@ -1,0 +1,71 @@
+{
+    "paths": {
+        "/v1/auth/logout": {
+            "post": {
+                "summary": "Logout user and clear refresh token cookie",
+                "tags": ["Auth"],
+                "responses": {
+                    "200": {
+                        "description": "User has successfully logged out",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/LogoutResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/UnauthorizedError"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "LogoutResponse": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "You have successfully logged out"
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "message": { "type": "string" }
+                }
+            }
+        },
+        "responses": {
+            "UnauthorizedError": {
+                "description": "User is not authorized",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": { "message": "You are not authorizated" }
+                    }
+                }
+            },
+            "ServerError": {
+                "description": "Server error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": { "message": "Server error" }
+                    }
+                }
+            }
+        }
+    }
+}

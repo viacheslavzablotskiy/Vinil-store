@@ -1,0 +1,97 @@
+{
+    "paths": {
+        "/v1/post/my_posts": {
+            "get": {
+                "summary": "Get all posts created by the authenticated user",
+                "tags": ["Post"],
+                "responses": {
+                    "200": {
+                        "description": "Posts created by the current user were successfully received",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/UserPostsResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/UserNotFound"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Post": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "example": "Football"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "This story will be about a football player"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2026-02-21T18:12:45.123Z"
+                    },
+                    "authorName": {
+                        "type": "string",
+                        "example": "John"
+                    }
+                }
+            },
+            "UserPostsResponse": {
+                "type": "object",
+                "properties": {
+                    "posts": {
+                        "type": "array",
+                        "items": {
+                            "$ref": "#/components/schemas/Post"
+                        }
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "message": { "type": "string" }
+                }
+            }
+        },
+        "responses": {
+            "UserNotFound": {
+                "description": "User was not found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": {
+                            "message": "User with this id does not exist"
+                        }
+                    }
+                }
+            },
+            "ServerError": {
+                "description": "Server error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": { "message": "Server error" }
+                    }
+                }
+            }
+        }
+    }
+}

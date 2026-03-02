@@ -1,0 +1,110 @@
+{
+    "paths": {
+        "/v1/auth/register": {
+            "post": {
+                "summary": "Register new user",
+                "tags": ["Auth"],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/RegisterRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "User was successfully created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/RegisterResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/RegisterBadRequest"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "RegisterRequest": {
+                "type": "object",
+                "required": ["firstname", "lastname", "email", "password"],
+                "properties": {
+                    "firstname": { "type": "string", "example": "John" },
+                    "lastname": { "type": "string", "example": "Clark" },
+                    "email": {
+                        "type": "string",
+                        "format": "email",
+                        "example": "zlava.mag@gmail.com"
+                    },
+                    "password": {
+                        "type": "string",
+                        "format": "password",
+                        "example": "11111111"
+                    }
+                }
+            },
+            "RegisterResponse": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string",
+                        "example": "User 'Zlava Zablotski' was successfully created"
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "message": { "type": "string" }
+                }
+            }
+        },
+        "responses": {
+            "RegisterBadRequest": {
+                "description": "Bad request - missing fields or email already exists",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "examples": {
+                            "missingFields": {
+                                "value": {
+                                    "message": "All fields are required"
+                                }
+                            },
+                            "emailExists": {
+                                "value": {
+                                    "message": "User with this email 'zlava.mag@gmail.com' already exists"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "ServerError": {
+                "description": "Server error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": { "message": "Server error" }
+                    }
+                }
+            }
+        }
+    }
+}

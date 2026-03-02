@@ -1,0 +1,107 @@
+{
+    "paths": {
+        "/v1/post/{postId}": {
+            "get": {
+                "summary": "Get post by postId",
+                "tags": ["Post"],
+                "parameters": [
+                    {
+                        "in": "path",
+                        "name": "postId",
+                        "required": true,
+                        "schema": {
+                            "type": "string"
+                        },
+                        "description": "ID of the post to retrieve"
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "You successfully received the post",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/GetPostResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/PostNotFound"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "Post": {
+                "type": "object",
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "example": "My first post"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "This is a description"
+                    },
+                    "createdAt": {
+                        "type": "string",
+                        "format": "date-time",
+                        "example": "2024-01-15T12:30:00.000Z"
+                    },
+                    "authorName": {
+                        "type": "string",
+                        "example": "John"
+                    }
+                }
+            },
+            "GetPostResponse": {
+                "type": "object",
+                "properties": {
+                    "post": {
+                        "$ref": "#/components/schemas/Post"
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "message": {
+                        "type": "string"
+                    }
+                }
+            }
+        },
+        "responses": {
+            "PostNotFound": {
+                "description": "Post was not found",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": {
+                            "message": "Post with this id '123' does not exist"
+                        }
+                    }
+                }
+            },
+            "ServerError": {
+                "description": "Server error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": { "message": "Server error" }
+                    }
+                }
+            }
+        }
+    }
+}

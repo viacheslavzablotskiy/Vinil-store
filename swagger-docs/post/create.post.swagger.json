@@ -1,0 +1,114 @@
+{
+    "paths": {
+        "/v1/post/create": {
+            "post": {
+                "summary": "Create a new post",
+                "tags": ["Post"],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "$ref": "#/components/schemas/CreatePostRequest"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Post was successfully created",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "$ref": "#/components/schemas/CreatePostResponse"
+                                }
+                            }
+                        }
+                    },
+                    "400": {
+                        "$ref": "#/components/responses/CreatePostBadRequest"
+                    },
+                    "500": {
+                        "$ref": "#/components/responses/ServerError"
+                    }
+                }
+            }
+        }
+    },
+    "components": {
+        "schemas": {
+            "CreatePostRequest": {
+                "type": "object",
+                "required": ["title", "description"],
+                "properties": {
+                    "title": {
+                        "type": "string",
+                        "example": "Football"
+                    },
+                    "description": {
+                        "type": "string",
+                        "example": "This story will be about a football player"
+                    }
+                }
+            },
+            "CreatePostResponse": {
+                "type": "object",
+                "properties": {
+                    "post": {
+                        "type": "object",
+                        "properties": {
+                            "title": { "type": "string" },
+                            "description": { "type": "string" },
+                            "authorName": { "type": "string" },
+                            "createdAt": {
+                                "type": "string",
+                                "format": "date-time"
+                            }
+                        }
+                    }
+                }
+            },
+            "ErrorResponse": {
+                "type": "object",
+                "properties": {
+                    "message": { "type": "string" }
+                }
+            }
+        },
+        "responses": {
+            "CreatePostBadRequest": {
+                "description": "User was not found or fields are missing",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "examples": {
+                            "missingFields": {
+                                "value": {
+                                    "message": "All fields are required"
+                                }
+                            },
+                            "userNotFound": {
+                                "value": {
+                                    "message": "User with this id does not exist"
+                                }
+                            }
+                        }
+                    }
+                }
+            },
+            "ServerError": {
+                "description": "Server error",
+                "content": {
+                    "application/json": {
+                        "schema": {
+                            "$ref": "#/components/schemas/ErrorResponse"
+                        },
+                        "example": { "message": "Server error" }
+                    }
+                }
+            }
+        }
+    }
+}
