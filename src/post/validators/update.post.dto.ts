@@ -21,7 +21,7 @@ export class UpdatePostResponseDto {
     authorName: string;
 
     @IsString()
-    createdAt: string;
+    createdAt: Date;
 
     @IsBoolean()
     isLiked: boolean;

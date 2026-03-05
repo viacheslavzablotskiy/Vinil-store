@@ -4,8 +4,10 @@ import {
     Delete,
     Get,
     Param,
+    ParseIntPipe,
     Patch,
     Post,
+    Query,
     Req,
     UseGuards,
 } from '@nestjs/common';
@@ -16,6 +18,7 @@ import {
     ApiBody,
     ApiResponse,
     ApiParam,
+    ApiQuery,
 } from '@nestjs/swagger';
 import { AuthGuard } from 'src/auth/auth.guard';
 import { PostService } from './post.service';
@@ -31,6 +34,7 @@ import {
     GetAllPostsResponseDto,
     GetMyPostsResponseDto,
     GetPostByIdResponseDto,
+    PostAllBodyDto,
 } from './validators/get.post.dto';
 import { type Request } from 'express';
 import logger from 'src/shared/utils/logger';
@@ -55,7 +59,7 @@ export class PostController {
         @Req() req: Request
     ): Promise<CreatePostResponseDto> {
         const response = await this.postService.createPost({
-            authorId: req.user.id,
+            userId: req.user.id,
             ...regiserData,
         });
         logger.info(`Post '${response.title}' was successfully created`);
@@ -67,7 +71,7 @@ export class PostController {
         summary: 'Update Post',
         description: 'Update already existed Post',
     })
-    @ApiParam({ name: 'postId', type: String, description: 'Post Id' })
+    @ApiParam({ name: 'postId', type: Number, description: 'Post Id' })
     @ApiBody({ type: UpdatePostBodyDto })
     @ApiResponse({
         type: UpdatePostResponseDto,
@@ -77,11 +81,11 @@ export class PostController {
     @Patch('/:postId')
     async updatePost(
         @Body() updateData: UpdatePostBodyDto,
-        @Param('postId') postId: string,
+        @Param('postId', new ParseIntPipe()) postId: number,
         @Req() req: Request
     ): Promise<UpdatePostResponseDto> {
         const response = await this.postService.updatePost({
-            postid: postId,
+            postId: postId,
             userId: req.user.id,
             ...updateData,
         });
@@ -94,7 +98,7 @@ export class PostController {
         summary: 'delete Post',
         description: 'delete already existed post',
     })
-    @ApiParam({ name: 'postId', type: String, description: 'Post Id' })
+    @ApiParam({ name: 'postId', type: Number, description: 'Post Id' })
     @ApiResponse({
         status: 200,
         description: 'Post was successfuly removed',
@@ -102,7 +106,7 @@ export class PostController {
     })
     @Delete('/:postId')
     async deletePost(
-        @Param('postId') postId: string,
+        @Param('postId', new ParseIntPipe()) postId: number,
         @Req() req: Request
     ): Promise<string> {
         await this.postService.deletePost(postId, req.user.id);
@@ -121,8 +125,14 @@ export class PostController {
         description: 'You was suuccessfully recieved all posts',
     })
     @Get('/all/posts')
-    async getAllPosts(@Req() req: Request): Promise<GetAllPostsResponseDto> {
-        const response = this.postService.getAllPosts(req.user.id);
+    async getAllPosts(
+        @Req() req: Request,
+        @Query() parameters: PostAllBodyDto
+    ): Promise<GetAllPostsResponseDto> {
+        const response = this.postService.getAllPosts({
+            ...parameters,
+            userId: req.user.id,
+        });
         logger.info('You successfully recieved all posts');
         return response;
     }
@@ -131,8 +141,14 @@ export class PostController {
     @ApiOperation({ summary: 'Get Post', description: 'Get only my posts' })
     @ApiResponse({ type: GetMyPostsResponseDto })
     @Get('/me/posts')
-    async getMyPosts(@Req() req: Request): Promise<GetMyPostsResponseDto> {
-        const response = await this.postService.getMyPosts(req.user.id);
+    async getMyPosts(
+        @Req() req: Request,
+        @Query() parameters: PostAllBodyDto
+    ): Promise<GetMyPostsResponseDto> {
+        const response = await this.postService.getMyPosts({
+            ...parameters,
+            userId: req.user.id,
+        });
         logger.info('You successfully recieved all my posts');
         return response;
     }

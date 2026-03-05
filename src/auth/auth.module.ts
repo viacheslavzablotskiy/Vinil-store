@@ -6,6 +6,8 @@ import { AuthController } from './auth.controller';
 import { AuthGuard } from './auth.guard';
 import { AuthService } from './providers/auth.service';
 import { TokenService } from './providers/auth.token.service';
+import { TypeOrmModule } from '@nestjs/typeorm';
+import { UserEntity } from 'src/user/user.entity';
 
 @Module({
     imports: [
@@ -21,6 +23,7 @@ import { TokenService } from './providers/auth.token.service';
                 },
             }),
         }),
+        TypeOrmModule.forFeature([UserEntity]),
     ],
     providers: [AuthService, TokenService, AuthGuard],
     controllers: [AuthController],

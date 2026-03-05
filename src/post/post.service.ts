@@ -4,13 +4,6 @@ import {
     NotFoundException,
 } from '@nestjs/common';
 import {
-    readDataFromFile,
-    writeDataInFile,
-} from 'src/shared/repository/file.function';
-import { Database } from 'src/shared/types/database.types';
-import { Post } from 'src/shared/types/post.types';
-import { v4 as uuidv4 } from 'uuid';
-import {
     CreatePostBodyDto,
     CreatePostResponseDto,
 } from './validators/create.post.dto';
@@ -22,35 +15,48 @@ import { User } from 'src/shared/types/user.types';
 import {
     GetAllPostsResponseDto,
     GetMyPostsResponseDto,
+    PostAllBodyDto,
     PostBodyDto,
+    PostSortEnum,
+    TimeFilterEnum,
 } from './validators/get.post.dto';
+import { InjectRepository } from '@nestjs/typeorm';
+import { PostEntity } from './post.entity';
+import {
+    Between,
+    FindOptionsOrder,
+    LessThan,
+    Like,
+    MoreThan,
+    Repository,
+} from 'typeorm';
+import { UserEntity } from 'src/user/user.entity';
+import { LikeEntity } from 'src/like/like.entity';
 
 @Injectable()
 export class PostService {
+    constructor(
+        @InjectRepository(PostEntity)
+        private readonly repositoryPost: Repository<PostEntity>,
+        @InjectRepository(UserEntity)
+        private readonly repositoryUser: Repository<UserEntity>,
+        @InjectRepository(LikeEntity)
+        private readonly repositoryLike: Repository<LikeEntity>
+    ) {}
+
     private async isLikedPost(
-        database: Database,
-        posts: Post[],
-        userId: string
+        posts: PostEntity[],
+        userId: number
     ): Promise<GetAllPostsResponseDto> {
+        const likesOfUser = await this.repositoryLike.findBy({
+            user: { id: userId },
+        });
         const likedPostsByUser = new Set(
-            database.likes
-                .filter((like) => like.userId === userId)
-                .map((like) => like.postId)
+            likesOfUser.map((like) => like.postId)
         );
-
-        const likeCountMap = new Map<string, number>();
-
-        for (const like of database.likes) {
-            const currentPost = likeCountMap.get(like.postId);
-            if (!currentPost) {
-                likeCountMap.set(like.postId, 1);
-            } else {
-                likeCountMap.set(like.postId, currentPost + 1);
-            }
-        }
-
-        const usersNames = new Map<string, User>(
-            database.users.map((user) => [user.id, user])
+        const users = await this.repositoryUser.find();
+        const usersNames = new Map<number, User>(
+            users.map((user) => [user.id, user])
         );
 
         const resultsPosts = posts.map((currentPost) => {
@@ -59,37 +65,87 @@ export class PostService {
                 description: currentPost.description,
                 createdAt: currentPost.createdAt,
                 authorName:
-                    usersNames.get(currentPost.authorId)?.firstname ||
-                    'Unknown',
+                    usersNames.get(currentPost.userId)?.firstname || 'Unknown',
                 isLiked: likedPostsByUser.has(currentPost.id),
-                likeCount: likeCountMap.get(currentPost.id) || 0,
+                likeCount: currentPost.likeCount,
             };
             return resultPost;
         });
         return { posts: resultsPosts };
     }
+
+    getSortedBy(property: PostSortEnum): FindOptionsOrder<PostEntity> {
+        const order: FindOptionsOrder<PostEntity> = {};
+
+        switch (property) {
+            case PostSortEnum.NEW:
+                order.createdAt = 'DESC';
+                break;
+            case PostSortEnum.OLD:
+                order.createdAt = 'ASC';
+                break;
+            default:
+                order.likeCount = 'DESC';
+        }
+        return order;
+    }
+
+    getTimeBy(date: TimeFilterEnum): Date {
+        const time = new Date();
+
+        switch (date) {
+            case TimeFilterEnum.LAST_DAY:
+                time.setDate(time.getDate() - 1);
+                break;
+            case TimeFilterEnum.LAST_WEEK:
+                time.setDate(time.getDate() - 7);
+                break;
+            default:
+                time.setHours(time.getHours() - 1);
+        }
+
+        return time;
+    }
+
+    getWhere(data: PostAllBodyDto) {
+        const where: any = {};
+
+        if (data.minLikes !== undefined && data.maxLikes !== undefined) {
+            where.likeCount = Between(data.minLikes, data.maxLikes);
+        } else if (data.maxLikes !== undefined) {
+            where.likeCount = LessThan(data.maxLikes);
+        } else if (data.minLikes !== undefined) {
+            where.likeCount = MoreThan(data.minLikes);
+        }
+
+        if (data.titleName) {
+            where.title = Like(`%${data.titleName}%`);
+        }
+
+        if (data.time) {
+            where.createdAt = MoreThan(this.getTimeBy(data.time));
+        }
+        return where;
+    }
+
     async createPost(
-        data: CreatePostBodyDto & { authorId: string }
+        data: CreatePostBodyDto & { userId: number }
     ): Promise<CreatePostResponseDto> {
-        const database: Database = await readDataFromFile();
-        const currentUser = database.users.find(
-            (user) => user.id === data.authorId
-        );
+        const { userId, ...otherData } = data;
+        const currentUser = await this.repositoryUser.findOneBy({
+            id: userId,
+        });
+
         if (!currentUser)
             throw new NotFoundException(
-                `User with this id '${data.authorId}' does not exist`
+                `User with this id '${data.userId}' does not exist`
             );
-        const newPost: Post = {
-            id: uuidv4(),
-            title: data.title,
-            description: data.description,
-            createdAt: new Date().toISOString(),
-            authorId: data.authorId,
+        const newPost = this.repositoryPost.create({
+            ...otherData,
+            user: { id: userId },
             likeCount: 0,
-        };
-
-        database.posts.push(newPost);
-        await writeDataInFile(database);
+        });
+        await this.repositoryPost.save(newPost);
         return {
             title: newPost.title,
             description: newPost.description,
@@ -101,95 +157,69 @@ export class PostService {
     }
 
     async updatePost(
-        data: UpdatePostBodyDto & { userId: string; postid: string }
+        data: UpdatePostBodyDto & { userId: number; postId: number }
     ): Promise<UpdatePostResponseDto> {
-        const database: Database = await readDataFromFile();
-        const currentPost: Post | undefined = database.posts.find(
-            (post) => post.id === data.postid
-        );
-
-        if (!currentPost) {
-            throw new NotFoundException(
-                `Post with id '${data.postid}' does not exist`
-            );
-        }
-
-        const currentUser: User | undefined = database.users.find(
-            (user) => user.id === data.userId
-        );
+        const { userId, postId, ...otherData } = data;
+        const currentUser = await this.repositoryUser.findOneBy({
+            id: userId,
+        });
 
         if (!currentUser) {
             throw new NotFoundException(
                 `User with id '${data.userId}' does not exist`
             );
         }
+        const currentPost = await this.repositoryPost.preload({
+            id: postId,
+            ...otherData,
+        });
 
-        if (currentPost.authorId !== data.userId) {
+        if (!currentPost || currentPost.userId !== userId) {
             throw new BadRequestException(
-                'You dont have permission to change this post'
+                'You are not author of this post or daata is not valid'
             );
         }
+        const isLiked = await this.repositoryLike.findOne({
+            where: { post: { id: postId }, user: { id: userId } },
+        });
 
-        if (data.title) currentPost.title = data.title;
-        if (data.description) currentPost.description = data.description;
-
-        await writeDataInFile(database);
-
-        const likeCount = database.likes.filter(
-            (likes) => likes.postId === currentPost.id
-        ).length;
-        const isLiked = database.likes.some(
-            (like) =>
-                like.postId === currentPost.id && like.userId && data.userId
-        );
+        await this.repositoryPost.save(currentPost);
 
         return {
             title: currentPost.title,
             description: currentPost.description,
             authorName: currentUser.firstname,
             createdAt: currentPost.createdAt,
-            isLiked: isLiked,
-            likeCount: likeCount,
+            isLiked: isLiked ? true : false,
+            likeCount: currentPost.likeCount,
         };
     }
 
-    async deletePost(postId: string, userId: string): Promise<void> {
-        const database: Database = await readDataFromFile();
-        const currentPost: Post | undefined = database.posts.find(
-            (post) => post.id === postId
-        );
+    async deletePost(postId: number, userId: number): Promise<void> {
+        const deletePost = await this.repositoryPost.delete({
+            id: postId,
+            user: { id: userId },
+        });
 
-        if (!currentPost) {
-            throw new NotFoundException(
+        if (deletePost.affected === 0) {
+            throw new BadRequestException(
                 `Post with id '${postId}' does not exist`
             );
         }
-
-        if (currentPost.authorId !== userId) {
-            throw new BadRequestException(
-                'You dont have permission to change this post'
-            );
-        }
-
-        database.posts = database.posts.filter(
-            (post) => post.id !== currentPost.id
-        );
-        await writeDataInFile(database);
     }
 
-    async getPostById(postId: string, userId: string): Promise<PostBodyDto> {
-        const database: Database = await readDataFromFile();
-        const currentPost: Post | undefined = database.posts.find(
-            (post) => post.id === postId
-        );
+    async getPostById(postId: number, userId: number): Promise<PostBodyDto> {
+        const currentPost = await this.repositoryPost.findOneBy({
+            id: postId,
+        });
         if (!currentPost) {
             throw new NotFoundException(
                 `Post with id '${postId}' does not exist`
             );
         }
-        const currentUser: User | undefined = database.users.find(
-            (user) => user.id === userId
-        );
+        const currentUser = await this.repositoryUser.findOneBy({
+            id: userId,
+        });
 
         if (!currentUser) {
             throw new NotFoundException(
@@ -197,34 +227,49 @@ export class PostService {
             );
         }
 
-        const likeCount = database.likes.filter(
-            (likes) => likes.postId === currentPost.id
-        ).length;
-        const isLiked = database.likes.some(
-            (like) => like.postId === currentPost.id && like.userId && userId
-        );
+        const isLiked = await this.repositoryLike.findOne({
+            where: { post: { id: postId }, user: { id: userId } },
+        });
 
         return {
             title: currentPost.title,
             description: currentPost.description,
             authorName: currentUser.firstname,
             createdAt: currentPost.createdAt,
-            isLiked: isLiked,
-            likeCount: likeCount,
+            isLiked: isLiked ? true : false,
+            likeCount: currentPost.likeCount,
         };
     }
 
-    async getAllPosts(userId: string): Promise<GetAllPostsResponseDto> {
-        const database: Database = await readDataFromFile();
-        return this.isLikedPost(database, database.posts, userId);
+    async getAllPosts(
+        data: PostAllBodyDto & { userId: number }
+    ): Promise<GetAllPostsResponseDto> {
+        const offset = (data.page - 1) * data.limit;
+        const order = this.getSortedBy(data.sort);
+        const whereData = this.getWhere(data);
+        const posts = await this.repositoryPost.find({
+            where: whereData,
+            skip: offset,
+            take: data.limit,
+            order: order,
+        });
+        console.log(posts);
+
+        return this.isLikedPost(posts, data.userId);
     }
 
-    async getMyPosts(userId: string): Promise<GetMyPostsResponseDto> {
-        const database: Database = await readDataFromFile();
-        return this.isLikedPost(
-            database,
-            database.posts.filter((post) => post.authorId === userId),
-            userId
-        );
+    async getMyPosts(
+        data: PostAllBodyDto & { userId: number }
+    ): Promise<GetMyPostsResponseDto> {
+        const offset = (data.page - 1) * data.limit;
+        const order = this.getSortedBy(data.sort);
+        const whereData = this.getWhere(data);
+        const posts = await this.repositoryPost.find({
+            where: { user: { id: data.userId }, ...whereData },
+            skip: offset,
+            take: data.limit,
+            order: order,
+        });
+        return this.isLikedPost(posts, data.userId);
     }
 }

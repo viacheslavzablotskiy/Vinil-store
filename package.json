@@ -5,6 +5,7 @@
     "author": "",
     "private": true,
     "license": "UNLICENSED",
+    "type": "commonjs",
     "scripts": {
         "build": "nest build",
         "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
@@ -18,7 +19,11 @@
         "test:watch": "jest --watch",
         "test:cov": "jest --coverage",
         "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
-        "test:e2e": "jest --config ./test/jest-e2e.json"
+        "test:e2e": "jest --config ./test/jest-e2e.json",
+        "migration:create": "sh scripts/migrate.create.script.sh",
+        "migration:generate": "npm run build && sh scripts/migrate.generate.script.sh",
+        "migration:run": "npm run build && typeorm migration:run -d dist/src/database/typeorm.config.js",
+        "migration:revert": "npm run build && typeorm migration:revert -d dist/src/database/typeorm.config.js"
     },
     "dependencies": {
         "@nestjs/common": "^11.0.1",
@@ -26,14 +31,17 @@
         "@nestjs/core": "^11.0.1",
         "@nestjs/jwt": "^11.0.2",
         "@nestjs/platform-express": "^11.0.1",
+        "@nestjs/typeorm": "^11.0.0",
         "bcrypt": "^6.0.0",
         "class-transformer": "^0.5.1",
         "class-validator": "^0.14.4",
         "cookie-parser": "^1.4.7",
+        "mysql2": "^3.18.2",
         "nodemailer": "^8.0.1",
         "reflect-metadata": "^0.2.2",
         "rxjs": "^7.8.1",
         "swagger-ui-express": "^5.0.1",
+        "typeorm": "^0.3.28",
         "uuid": "^13.0.0",
         "winston": "^3.19.0"
     },

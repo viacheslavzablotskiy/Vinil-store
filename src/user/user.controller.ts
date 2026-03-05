@@ -3,6 +3,7 @@ import {
     Controller,
     Get,
     Param,
+    ParseIntPipe,
     Patch,
     Req,
     UseGuards,
@@ -21,7 +22,7 @@ import {
     UpdateProfilBodyDto,
     UpdateProfileResponseDto,
 } from './validators/update.profile.dto';
-import { UserService } from './user.service';
+import { CustomEndpointDataType, UserService } from './user.service';
 import { type Request } from 'express';
 import { version } from '../../package.json';
 import logger from 'src/shared/utils/logger';
@@ -51,7 +52,7 @@ export class UserController {
         summary: 'Get Profile',
         description: 'Get some profile by Id',
     })
-    @ApiParam({ name: 'userId', type: String, description: 'Profile Id' })
+    @ApiParam({ name: 'userId', type: Number, description: 'Profile Id' })
     @ApiResponse({
         type: GetProfileResponseDto,
         status: 200,
@@ -59,7 +60,7 @@ export class UserController {
     })
     @Get('/:userId')
     async getProfileById(
-        @Param('userId') userId: string
+        @Param('userId', new ParseIntPipe()) userId: number
     ): Promise<GetProfileResponseDto> {
         const response = await this.userService.getUserById(userId);
         logger.info(`User with id '${userId}' was successfully  recieved`);
@@ -100,5 +101,16 @@ export class UserController {
     @Get('health')
     getHealth(): string {
         return `Version id ${version}`;
+    }
+
+    @ApiBearerAuth('auth-jwt')
+    @ApiOperation({
+        summary: 'Get data',
+        description: 'Get user with his first posts',
+    })
+    @ApiResponse({ status: 200, description: 'You successfuly recieved it' })
+    @Get('users/first-post')
+    async getUserAndPost(): Promise<CustomEndpointDataType[]> {
+        return this.userService.getUserWithHisFirstPost();
     }
 }

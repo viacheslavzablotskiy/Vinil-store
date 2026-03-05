@@ -22,5 +22,5 @@ export class CreatePostResponseDto extends CreatePostBodyDto {
     isLiked: boolean;
 
     @IsString()
-    createdAt: string;
+    createdAt: Date;
 }

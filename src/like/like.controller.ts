@@ -5,6 +5,7 @@ import {
     Post,
     UseGuards,
     Req,
+    ParseIntPipe,
 } from '@nestjs/common';
 import {
     ApiOperation,
@@ -33,10 +34,10 @@ export class LikeController {
         status: 201,
         description: 'You successfuly add like to the post',
     })
-    @ApiParam({ name: 'postId', type: String, description: 'Post Id' })
+    @ApiParam({ name: 'postId', type: Number, description: 'Post Id' })
     @Post('/:postId/like')
     async createLike(
-        @Param('postId') postId: string,
+        @Param('postId', new ParseIntPipe()) postId: number,
         @Req() req: Request
     ): Promise<string> {
         await this.likeService.createLike(req.user.id, postId);
@@ -48,7 +49,7 @@ export class LikeController {
         summary: 'Create Like',
         description: 'Add like to the existed post',
     })
-    @ApiParam({ name: 'postId', type: String, description: 'Post Id' })
+    @ApiParam({ name: 'postId', type: Number, description: 'Post Id' })
     @ApiBearerAuth('auth-jwt')
     @ApiResponse({
         status: 200,
@@ -56,7 +57,7 @@ export class LikeController {
     })
     @Delete('/:postId/like')
     async deleteLike(
-        @Param('postId') postId: string,
+        @Param('postId', new ParseIntPipe()) postId: number,
         @Req() req: Request
     ): Promise<string> {
         await this.likeService.deleteLike(req.user.id, postId);

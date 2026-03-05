@@ -1,66 +1,46 @@
-import {
-    BadRequestException,
-    Injectable,
-    NotFoundException,
-} from '@nestjs/common';
-import {
-    readDataFromFile,
-    writeDataInFile,
-} from 'src/shared/repository/file.function';
-import { Database } from 'src/shared/types/database.types';
-import { Like } from 'src/shared/types/like.types';
-import { v4 as uuidv4 } from 'uuid';
+import { BadRequestException, Injectable } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { LikeEntity } from './like.entity';
+import { Repository } from 'typeorm';
+import { PostEntity } from 'src/post/post.entity';
 
 @Injectable()
 export class LikeService {
-    private async postIsExists(
-        database: Database,
-        postId: string
-    ): Promise<void> {
-        const exists = database.posts.some((post) => post.id === postId);
-        if (!exists) {
-            throw new NotFoundException(
-                `Post with this id '${postId}' does not exist`
-            );
+    constructor(
+        @InjectRepository(LikeEntity)
+        private readonly repositoryLike: Repository<LikeEntity>,
+        @InjectRepository(PostEntity)
+        private readonly repositoryPost: Repository<PostEntity>
+    ) {}
+
+    async createLike(userId: number, postId: number): Promise<void> {
+        try {
+            const newLike = this.repositoryLike.create({
+                user: { id: userId },
+                post: { id: postId },
+            });
+
+            await this.repositoryLike.save(newLike);
+
+            await this.repositoryPost.increment({ id: postId }, 'likeCount', 1);
+        } catch (error) {
+            if (error.code === '1062') {
+                throw new BadRequestException('User already liked this post');
+            }
+            throw error;
         }
     }
 
-    async createLike(userId: string, postId: string): Promise<void> {
-        const database = await readDataFromFile();
-        await this.postIsExists(database, postId);
+    async deleteLike(userId: number, postId: number): Promise<void> {
+        const action = await this.repositoryLike.delete({
+            post: { id: postId },
+            user: { id: userId },
+        });
 
-        const alreadyLiked = database.likes.some(
-            (like) => like.userId === userId && like.postId === postId
-        );
-        if (alreadyLiked)
-            throw new BadRequestException(
-                'You already added like to this post'
-            );
-        const newLike: Like = {
-            id: uuidv4(),
-            userId: userId,
-            postId: postId,
-            createdAt: new Date().toISOString(),
-        };
+        if (action.affected === 0) {
+            throw new BadRequestException('User did not like this post');
+        }
 
-        database.likes.push(newLike);
-        await writeDataInFile(database);
-    }
-
-    async deleteLike(userId: string, postId: string): Promise<void> {
-        const database: Database = await readDataFromFile();
-        await this.postIsExists(database, postId);
-
-        const currentLike = database.likes.some(
-            (like) => like.userId === userId && like.postId === postId
-        );
-        if (!currentLike)
-            throw new BadRequestException('You dont liked this post');
-
-        database.likes = database.likes.filter(
-            (like) => like.userId !== userId || like.postId !== postId
-        );
-
-        await writeDataInFile(database);
+        await this.repositoryPost.decrement({ id: postId }, 'likeCount', 1);
     }
 }

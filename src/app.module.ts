@@ -4,6 +4,7 @@ import { AuthModule } from './auth/auth.module';
 import { PostModule } from './post/post.module';
 import { UserModule } from './user/user.module';
 import { LikeModule } from './like/like.module';
+import { DatabaseModule } from './database/database.module';
 
 @Module({
     imports: [
@@ -12,6 +13,7 @@ import { LikeModule } from './like/like.module';
         PostModule,
         UserModule,
         LikeModule,
+        DatabaseModule,
     ],
     controllers: [],
     providers: [],
