@@ -13,7 +13,7 @@ export class LikeService {
         private readonly repositoryPost: Repository<PostEntity>
     ) {}
 
-    async createLike(userId: number, postId: number): Promise<void> {
+    async createLike(userId: string, postId: string): Promise<void> {
         try {
             const newLike = this.repositoryLike.create({
                 user: { id: userId },
@@ -31,7 +31,7 @@ export class LikeService {
         }
     }
 
-    async deleteLike(userId: number, postId: number): Promise<void> {
+    async deleteLike(userId: string, postId: string): Promise<void> {
         const action = await this.repositoryLike.delete({
             post: { id: postId },
             user: { id: userId },

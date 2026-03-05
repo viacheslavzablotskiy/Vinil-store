@@ -7,6 +7,6 @@ export interface refreshToken {
 }
 
 export interface InnerTokenData {
-    id: number;
+    id: string;
     email: string;
 }

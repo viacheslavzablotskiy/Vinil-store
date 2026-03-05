@@ -37,7 +37,7 @@ export class LikeController {
     @ApiParam({ name: 'postId', type: Number, description: 'Post Id' })
     @Post('/:postId/like')
     async createLike(
-        @Param('postId', new ParseIntPipe()) postId: number,
+        @Param('postId') postId: string,
         @Req() req: Request
     ): Promise<string> {
         await this.likeService.createLike(req.user.id, postId);
@@ -57,7 +57,7 @@ export class LikeController {
     })
     @Delete('/:postId/like')
     async deleteLike(
-        @Param('postId', new ParseIntPipe()) postId: number,
+        @Param('postId') postId: string,
         @Req() req: Request
     ): Promise<string> {
         await this.likeService.deleteLike(req.user.id, postId);

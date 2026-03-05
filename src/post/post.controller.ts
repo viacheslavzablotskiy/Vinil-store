@@ -34,14 +34,14 @@ import {
     GetAllPostsResponseDto,
     GetMyPostsResponseDto,
     GetPostByIdResponseDto,
-    PostAllBodyDto,
+    getPostQuery,
 } from './validators/get.post.dto';
 import { type Request } from 'express';
 import logger from 'src/shared/utils/logger';
 
 @ApiTags('Post')
 @UseGuards(AuthGuard)
-@Controller('/v1/post')
+@Controller('/v1/posts')
 export class PostController {
     constructor(private readonly postService: PostService) {}
 
@@ -81,7 +81,7 @@ export class PostController {
     @Patch('/:postId')
     async updatePost(
         @Body() updateData: UpdatePostBodyDto,
-        @Param('postId', new ParseIntPipe()) postId: number,
+        @Param('postId') postId: string,
         @Req() req: Request
     ): Promise<UpdatePostResponseDto> {
         const response = await this.postService.updatePost({
@@ -106,7 +106,7 @@ export class PostController {
     })
     @Delete('/:postId')
     async deletePost(
-        @Param('postId', new ParseIntPipe()) postId: number,
+        @Param('postId') postId: string,
         @Req() req: Request
     ): Promise<string> {
         await this.postService.deletePost(postId, req.user.id);
@@ -124,10 +124,10 @@ export class PostController {
         status: 200,
         description: 'You was suuccessfully recieved all posts',
     })
-    @Get('/all/posts')
+    @Get('')
     async getAllPosts(
         @Req() req: Request,
-        @Query() parameters: PostAllBodyDto
+        @Query() parameters: getPostQuery
     ): Promise<GetAllPostsResponseDto> {
         const response = this.postService.getAllPosts({
             ...parameters,
@@ -140,10 +140,10 @@ export class PostController {
     @ApiBearerAuth('auth-jwt')
     @ApiOperation({ summary: 'Get Post', description: 'Get only my posts' })
     @ApiResponse({ type: GetMyPostsResponseDto })
-    @Get('/me/posts')
+    @Get('/my')
     async getMyPosts(
         @Req() req: Request,
-        @Query() parameters: PostAllBodyDto
+        @Query() parameters: getPostQuery
     ): Promise<GetMyPostsResponseDto> {
         const response = await this.postService.getMyPosts({
             ...parameters,

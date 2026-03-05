@@ -35,7 +35,7 @@ export class UserService {
         private readonly dataSource: DataSource
     ) {}
 
-    async getUserById(userId: number): Promise<GetProfileResponseDto> {
+    async getUserById(userId: string): Promise<GetProfileResponseDto> {
         const currentUser = await this.repositoryUser.findOneBy({
             id: userId,
         });
@@ -53,7 +53,7 @@ export class UserService {
     }
 
     async updateMyProfile(
-        data: UpdateProfilBodyDto & { userId: number }
+        data: UpdateProfilBodyDto & { userId: string }
     ): Promise<UpdateProfileResponseDto> {
         const { userId, ...otherData } = data;
 

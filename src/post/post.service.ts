@@ -15,16 +15,16 @@ import { User } from 'src/shared/types/user.types';
 import {
     GetAllPostsResponseDto,
     GetMyPostsResponseDto,
-    PostAllBodyDto,
+    getPostQuery,
     PostBodyDto,
-    PostSortEnum,
     TimeFilterEnum,
 } from './validators/get.post.dto';
 import { InjectRepository } from '@nestjs/typeorm';
 import { PostEntity } from './post.entity';
 import {
     Between,
-    FindOptionsOrder,
+    MoreThanOrEqual,
+    LessThanOrEqual,
     LessThan,
     Like,
     MoreThan,
@@ -46,7 +46,7 @@ export class PostService {
 
     private async isLikedPost(
         posts: PostEntity[],
-        userId: number
+        userId: string
     ): Promise<GetAllPostsResponseDto> {
         const likesOfUser = await this.repositoryLike.findBy({
             user: { id: userId },
@@ -55,7 +55,7 @@ export class PostService {
             likesOfUser.map((like) => like.postId)
         );
         const users = await this.repositoryUser.find();
-        const usersNames = new Map<number, User>(
+        const usersNames = new Map<string, User>(
             users.map((user) => [user.id, user])
         );
 
@@ -74,40 +74,12 @@ export class PostService {
         return { posts: resultsPosts };
     }
 
-    getSortedBy(property: PostSortEnum): FindOptionsOrder<PostEntity> {
-        const order: FindOptionsOrder<PostEntity> = {};
-
-        switch (property) {
-            case PostSortEnum.NEW:
-                order.createdAt = 'DESC';
-                break;
-            case PostSortEnum.OLD:
-                order.createdAt = 'ASC';
-                break;
-            default:
-                order.likeCount = 'DESC';
-        }
-        return order;
+    getOrderBy(sortColumn: string, sortOrder: 'ASC' | 'DESC') {
+        const data = { [sortColumn]: sortOrder };
+        return data;
     }
 
-    getTimeBy(date: TimeFilterEnum): Date {
-        const time = new Date();
-
-        switch (date) {
-            case TimeFilterEnum.LAST_DAY:
-                time.setDate(time.getDate() - 1);
-                break;
-            case TimeFilterEnum.LAST_WEEK:
-                time.setDate(time.getDate() - 7);
-                break;
-            default:
-                time.setHours(time.getHours() - 1);
-        }
-
-        return time;
-    }
-
-    getWhere(data: PostAllBodyDto) {
+    getWhere(data: getPostQuery) {
         const where: any = {};
 
         if (data.minLikes !== undefined && data.maxLikes !== undefined) {
@@ -121,15 +93,22 @@ export class PostService {
         if (data.titleName) {
             where.title = Like(`%${data.titleName}%`);
         }
-
-        if (data.time) {
-            where.createdAt = MoreThan(this.getTimeBy(data.time));
+        if (data.startDate && data.endDate) {
+            where.createdAt = Between(
+                new Date(data.startDate),
+                new Date(data.endDate)
+            );
+        } else if (data.startDate) {
+            where.createdAt = MoreThanOrEqual(new Date(data.startDate));
+        } else if (data.endDate) {
+            where.createdAt = LessThanOrEqual(new Date(data.endDate));
         }
+
         return where;
     }
 
     async createPost(
-        data: CreatePostBodyDto & { userId: number }
+        data: CreatePostBodyDto & { userId: string }
     ): Promise<CreatePostResponseDto> {
         const { userId, ...otherData } = data;
         const currentUser = await this.repositoryUser.findOneBy({
@@ -157,7 +136,7 @@ export class PostService {
     }
 
     async updatePost(
-        data: UpdatePostBodyDto & { userId: number; postId: number }
+        data: UpdatePostBodyDto & { userId: string; postId: string }
     ): Promise<UpdatePostResponseDto> {
         const { userId, postId, ...otherData } = data;
         const currentUser = await this.repositoryUser.findOneBy({
@@ -195,7 +174,7 @@ export class PostService {
         };
     }
 
-    async deletePost(postId: number, userId: number): Promise<void> {
+    async deletePost(postId: string, userId: string): Promise<void> {
         const deletePost = await this.repositoryPost.delete({
             id: postId,
             user: { id: userId },
@@ -208,7 +187,7 @@ export class PostService {
         }
     }
 
-    async getPostById(postId: number, userId: number): Promise<PostBodyDto> {
+    async getPostById(postId: string, userId: string): Promise<PostBodyDto> {
         const currentPost = await this.repositoryPost.findOneBy({
             id: postId,
         });
@@ -242,10 +221,13 @@ export class PostService {
     }
 
     async getAllPosts(
-        data: PostAllBodyDto & { userId: number }
+        data: getPostQuery & { userId: string }
     ): Promise<GetAllPostsResponseDto> {
         const offset = (data.page - 1) * data.limit;
-        const order = this.getSortedBy(data.sort);
+        const order = this.getOrderBy(
+            data.sortColumn ?? 'createdAt',
+            data.sortOrder ?? 'DESC'
+        );
         const whereData = this.getWhere(data);
         const posts = await this.repositoryPost.find({
             where: whereData,
@@ -259,10 +241,13 @@ export class PostService {
     }
 
     async getMyPosts(
-        data: PostAllBodyDto & { userId: number }
+        data: getPostQuery & { userId: string }
     ): Promise<GetMyPostsResponseDto> {
         const offset = (data.page - 1) * data.limit;
-        const order = this.getSortedBy(data.sort);
+        const order = this.getOrderBy(
+            data.sortColumn ?? 'createdAt',
+            data.sortOrder ?? 'DESC'
+        );
         const whereData = this.getWhere(data);
         const posts = await this.repositoryPost.find({
             where: { user: { id: data.userId }, ...whereData },

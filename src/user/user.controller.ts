@@ -60,7 +60,7 @@ export class UserController {
     })
     @Get('/:userId')
     async getProfileById(
-        @Param('userId', new ParseIntPipe()) userId: number
+        @Param('userId') userId: string
     ): Promise<GetProfileResponseDto> {
         const response = await this.userService.getUserById(userId);
         logger.info(`User with id '${userId}' was successfully  recieved`);
@@ -109,7 +109,7 @@ export class UserController {
         description: 'Get user with his first posts',
     })
     @ApiResponse({ status: 200, description: 'You successfuly recieved it' })
-    @Get('users/first-post')
+    @Get('/first-post')
     async getUserAndPost(): Promise<CustomEndpointDataType[]> {
         return this.userService.getUserWithHisFirstPost();
     }

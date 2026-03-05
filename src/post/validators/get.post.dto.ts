@@ -7,14 +7,10 @@ import {
     IsInt,
     Min,
     IsEnum,
+    IsDateString,
+    IsIn,
 } from 'class-validator';
 import { Type } from 'class-transformer';
-
-export enum PostSortEnum {
-    NEW = 'newest',
-    OLD = 'oldest',
-    POPULAR = 'popular',
-}
 
 export enum TimeFilterEnum {
     LAST_HOUR = '1h',
@@ -42,12 +38,22 @@ export class PostBodyDto {
     isLiked: boolean;
 }
 
-export class PostAllBodyDto {
-    @IsEnum(PostSortEnum)
-    sort: PostSortEnum = PostSortEnum.NEW;
+export class getPostQuery {
+    @IsOptional()
+    @IsString()
+    sortColumn?: string = 'createdAt';
 
-    @IsEnum(TimeFilterEnum)
-    time: TimeFilterEnum = TimeFilterEnum.LAST_HOUR;
+    @IsOptional()
+    @IsIn(['ASC', 'DESC'])
+    sortOrder?: 'ASC' | 'DESC' = 'DESC';
+
+    @IsOptional()
+    @IsDateString()
+    startDate?: string;
+
+    @IsOptional()
+    @IsDateString()
+    endDate?: string;
 
     @IsOptional()
     @Type(() => Number)

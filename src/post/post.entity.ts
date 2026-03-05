@@ -12,15 +12,15 @@ import {
 
 @Entity()
 export class PostEntity {
-    @PrimaryGeneratedColumn()
-    id: number;
+    @PrimaryGeneratedColumn('uuid')
+    id: string;
 
     @ManyToOne(() => UserEntity, (user) => user.posts, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'userId' })
     user: UserEntity;
 
-    @Column()
-    userId: number;
+    @Column({ type: 'uuid' })
+    userId: string;
 
     @OneToMany(() => LikeEntity, (like) => like.post)
     likes: LikeEntity[];

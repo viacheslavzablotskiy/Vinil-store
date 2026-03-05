@@ -13,18 +13,18 @@ import {
 @Entity()
 @Index('IDX_POST_USER', ['user', 'post'], { unique: true })
 export class LikeEntity {
-    @PrimaryGeneratedColumn()
-    id: number;
+    @PrimaryGeneratedColumn('uuid')
+    id: string;
 
     @ManyToOne(() => UserEntity, (user) => user.likes, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'userId' })
     user: UserEntity;
 
-    @Column()
-    userId: number;
+    @Column({ type: 'uuid' })
+    userId: string;
 
-    @Column()
-    postId: number;
+    @Column({ type: 'uuid' })
+    postId: string;
 
     @ManyToOne(() => PostEntity, (post) => post.likes, { onDelete: 'CASCADE' })
     @JoinColumn({ name: 'postId' })
