@@ -15,9 +15,9 @@
         "start:debug": "nest start --debug --watch",
         "start:prod": "node dist/main",
         "lint": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
-        "test": "jest",
+        "test": "jest --runInBand",
         "test:watch": "jest --watch",
-        "test:cov": "jest --coverage",
+        "test:cov": "jest --runInBand --coverage",
         "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
         "test:e2e": "jest --config ./test/jest-e2e.json",
         "migration:create": "sh scripts/migrate.create.script.sh",
@@ -51,7 +51,7 @@
         "@nestjs/cli": "^11.0.0",
         "@nestjs/schematics": "^11.0.0",
         "@nestjs/swagger": "^11.2.6",
-        "@nestjs/testing": "^11.0.1",
+        "@nestjs/testing": "^11.1.16",
         "@types/bcrypt": "^6.0.0",
         "@types/cookie-parser": "^1.4.10",
         "@types/express": "^5.0.0",
@@ -81,15 +81,22 @@
             "json",
             "ts"
         ],
-        "rootDir": "src",
+        "rootDir": ".",
         "testRegex": ".*\\.spec\\.ts$",
         "transform": {
             "^.+\\.(t|j)s$": "ts-jest"
         },
+        "moduleNameMapper": {
+            "^src/(.*)$": "<rootDir>/src/$1"
+        },
         "collectCoverageFrom": [
             "**/*.(t|j)s"
         ],
-        "coverageDirectory": "../coverage",
+        "modulePathIgnorePatterns": [
+            "<rootDir>/dist/",
+            "<rootDir>/coverage/"
+        ],
+        "coverageDirectory": "./coverage",
         "testEnvironment": "node"
     }
 }

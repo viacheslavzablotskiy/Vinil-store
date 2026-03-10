@@ -13,7 +13,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
                 username: config.get<string>('DB_USER'),
                 database: config.get<string>('DB_NAME'),
                 password: config.get<string>('DB_PASSWORD'),
-                migrations: ['dist/src/database/migrations/*.{js,.ts}'],
+                migrations: ['dist/src/database/migrations/*.{js,ts}'],
                 autoLoadEntities: true,
                 migrationsTableName: 'migrationsApp',
                 migrationsRun: true,

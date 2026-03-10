@@ -12,7 +12,7 @@ const user = process.env.SMTP_USER;
 const pass = process.env.SMTP_PASS;
 if (!user || !pass)
     throw new Error('You dont provide the email or app password');
-const myEmitter = new EventEmitter();
+export const myEmitter = new EventEmitter();
 
 const transporter: Transporter<SMTPTransport.SentMessageInfo> =
     nodemailer.createTransport({
@@ -43,5 +43,3 @@ myEmitter.on(emailChannelName, async (userData: User) => {
         }
     }
 });
-
-export default myEmitter;

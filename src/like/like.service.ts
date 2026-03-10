@@ -24,7 +24,7 @@ export class LikeService {
 
             await this.repositoryPost.increment({ id: postId }, 'likeCount', 1);
         } catch (error) {
-            if (error.code === '1062') {
+            if (error.code === 'ER_DUP_ENTRY' || error.errno === 1062) {
                 throw new BadRequestException('User already liked this post');
             }
             throw error;

@@ -1,5 +1,7 @@
 import {
     BadRequestException,
+    HttpException,
+    HttpStatus,
     Injectable,
     NotFoundException,
     UnauthorizedException,
@@ -36,8 +38,9 @@ export class AuthService {
             where: { email: data.email },
         });
         if (!currentUser)
-            throw new NotFoundException(
-                `User with this email'${data.email}' does not exist`
+            throw new HttpException(
+                `User with this email '${data.email}' does not exist`,
+                HttpStatus.NOT_FOUND
             );
 
         const isMatch = await comparePasswords(
@@ -70,18 +73,29 @@ export class AuthService {
     }
 
     async register(data: RegisterBodyDto): Promise<RegisterResponseDto> {
+        const password = await getHashedPassword(data.password);
         const newUser = this.repositoryUser.create({
             firstname: data.firstname,
             lastname: data.lastname,
             email: data.email,
-            password: await getHashedPassword(data.password),
+            password: password,
         });
-        await this.repositoryUser.save(newUser);
-        return {
-            firstname: newUser.firstname,
-            lastname: newUser.lastname,
-            email: newUser.email,
-        };
+
+        try {
+            await this.repositoryUser.save(newUser);
+            return {
+                firstname: newUser.firstname,
+                lastname: newUser.lastname,
+                email: newUser.email,
+            };
+        } catch (error) {
+            if (error.code === 'ER_DUP_ENTRY' || error.errno === 1062) {
+                throw new BadRequestException(
+                    'User with this email already exists'
+                );
+            }
+            throw error;
+        }
     }
 
     async newToken(refreshToken: string): Promise<NewTokenResponseDto> {
@@ -91,8 +105,10 @@ export class AuthService {
             await this.tokenService.getTokenDataFromRefreshToken<InnerTokenData>(
                 refreshToken
             );
-        const newAccessToken =
-            await this.tokenService.generateAccessToken(tokenData);
+        const newAccessToken = await this.tokenService.generateAccessToken({
+            id: tokenData.id,
+            email: tokenData.email,
+        });
         return {
             accessToken: newAccessToken,
         };

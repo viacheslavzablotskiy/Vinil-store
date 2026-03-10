@@ -44,7 +44,7 @@ export class PostService {
         private readonly repositoryLike: Repository<LikeEntity>
     ) {}
 
-    private async isLikedPost(
+    async isLikedPost(
         posts: PostEntity[],
         userId: string
     ): Promise<GetAllPostsResponseDto> {
@@ -155,7 +155,7 @@ export class PostService {
 
         if (!currentPost || currentPost.userId !== userId) {
             throw new BadRequestException(
-                'You are not author of this post or daata is not valid'
+                'You are not author of this post or data is not valid'
             );
         }
         const isLiked = await this.repositoryLike.findOne({
@@ -235,8 +235,6 @@ export class PostService {
             take: data.limit,
             order: order,
         });
-        console.log(posts);
-
         return this.isLikedPost(posts, data.userId);
     }
 

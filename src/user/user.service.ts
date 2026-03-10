@@ -8,7 +8,7 @@ import {
     UpdateProfilBodyDto,
     UpdateProfileResponseDto,
 } from './validators/update.profile.dto';
-import myEmitter from 'src/shared/utils/event.email';
+import { myEmitter } from 'src/shared/utils/event.email';
 import { ConfigService } from '@nestjs/config';
 import { InjectRepository } from '@nestjs/typeorm';
 import { UserEntity } from './user.entity';
