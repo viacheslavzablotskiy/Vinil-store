@@ -1,0 +1,15 @@
+.env
+.env.test
+
+*.log
+
+coverage/
+
+dist
+
+package-lock.json
+
+node_modules/
+
+database.json
+reserve.database.json
