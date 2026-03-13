@@ -85,7 +85,7 @@ describe('User module', () => {
                 userService.getUserById('wr3n3nkjn3k')
             ).rejects.toThrow(
                 new NotFoundException(
-                    `User with id 'wr3n3nkjn3k' does not exist`
+                    'User with id \'wr3n3nkjn3k\' does not exist'
                 )
             );
         });

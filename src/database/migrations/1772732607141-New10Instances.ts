@@ -47,7 +47,7 @@ export class New10Instances1772732607141 implements MigrationInterface {
 
     public async down(queryRunner: QueryRunner): Promise<void> {
         await queryRunner.query(
-            `DELETE FROM user_entity WHERE email LIKE '%.mag@gmail.com';`
+            'DELETE FROM user_entity WHERE email LIKE \'%.mag@gmail.com\';'
         ); // i have onDelete therefore like will be deleted right after user is deleted
     }
 }

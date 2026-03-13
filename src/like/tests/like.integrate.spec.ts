@@ -7,6 +7,7 @@ import { LikeEntity } from '../like.entity';
 import { LikeModule } from '../like.module';
 import { LikeService } from '../like.service';
 import { DataSource, Repository } from 'typeorm';
+import { AppModule } from 'src/app.module';
 
 describe('LikeModule', () => {
     let app: TestingModule;
@@ -14,31 +15,7 @@ describe('LikeModule', () => {
 
     beforeAll(async () => {
         app = await Test.createTestingModule({
-            imports: [
-                ConfigModule.forRoot({
-                    isGlobal: true,
-                }),
-                TypeOrmModule.forFeature([UserEntity, LikeEntity, PostEntity]),
-                TypeOrmModule.forRootAsync({
-                    inject: [ConfigService],
-                    useFactory: async (config: ConfigService) => ({
-                        type: 'mysql',
-                        host: config.get<string>('DB_HOST_TEST'),
-                        port: config.get<number>('DB_PORT_TEST'),
-                        username: config.get<string>('DB_USER_TEST'),
-                        database: config.get<string>('DB_NAME_TEST'),
-                        password: config.get<string>('DB_PASSWORD_TEST'),
-                        entities: [UserEntity, PostEntity, LikeEntity],
-                        migrations: ['src/database/migrations/*.{ts}'],
-                        autoLoadEntities: true,
-                        migrationsTableName: 'migrationsApp',
-                        migrationsRun: true,
-                        synchronize: false,
-                        logging: true,
-                    }),
-                }),
-                LikeModule,
-            ],
+            imports: [AppModule],
         }).compile();
 
         likeService = app.get(LikeService);

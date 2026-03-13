@@ -43,7 +43,7 @@ export class UserController {
     @Get('')
     async getMyProfile(@Req() req: Request): Promise<GetProfileResponseDto> {
         const response = await this.userService.getUserById(req.user.id);
-        logger.info(`You successfuly got your profile`);
+        logger.info('You successfuly got your profile');
         return response;
     }
 

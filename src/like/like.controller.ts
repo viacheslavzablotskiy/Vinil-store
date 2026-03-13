@@ -62,6 +62,6 @@ export class LikeController {
     ): Promise<string> {
         await this.likeService.deleteLike(req.user.id, postId);
         logger.info(`You successfuly remove like from '${postId}' post`);
-        return `You successfuly remove like`;
+        return 'You successfuly remove like';
     }
 }

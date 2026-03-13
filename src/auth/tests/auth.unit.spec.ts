@@ -126,7 +126,7 @@ describe('AuthModule', () => {
                 authService.login({ email: 'zlava', password: '' })
             ).rejects.toThrow(
                 new HttpException(
-                    `User with this email 'zlava' does not exist`,
+                    'User with this email \'zlava\' does not exist',
                     HttpStatus.NOT_FOUND
                 )
             );
