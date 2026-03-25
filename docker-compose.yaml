@@ -1,0 +1,38 @@
+services:
+    store:
+        image: 'vinyl-store'
+        ports:
+            - '3000:3000'
+        env_file:
+            - .env
+        depends_on:
+            mysql:
+                condition: service_healthy
+        volumes:
+            - ./project.log:/vinyl-store/project.log
+        restart: always
+        entrypoint:
+            [
+                'sh',
+                '-c',
+                'npx typeorm migration:run -d dist/database/typeorm.config.js && npm run start:prod',
+            ]
+
+    mysql:
+        image: mysql:8.0
+        container_name: mysql
+        volumes:
+            - mysql_data:/var/lib/mysql
+        ports:
+            - '3307:3306'
+        env_file:
+            - .env
+        restart: always
+        healthcheck:
+            test: ['CMD', 'mysqladmin', 'ping', '-h', 'localhost']
+            interval: 5s
+            timeout: 3s
+            retries: 10
+
+volumes:
+    mysql_data:
