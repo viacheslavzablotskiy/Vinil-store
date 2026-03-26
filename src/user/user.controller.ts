@@ -55,6 +55,7 @@ export class UserController {
         type: UserResponseDto,
         description: 'You successfully recieved profile',
     })
+    @ApiBearerAuth('auth-jwt')
     @Roles(['USER'])
     @Get(':userId')
     async getProfile(

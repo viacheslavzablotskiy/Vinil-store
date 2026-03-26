@@ -132,6 +132,12 @@ export class VinylRecordService {
             vinylId,
         ]);
 
+        if (!record[0]) {
+            throw new NotFoundException(
+                `Record with id '${vinylId}' does not exist`
+            );
+        }
+
         record[0].image = record[0].image
             ? await this.s3Service.getSignUrl(record[0].image)
             : null;

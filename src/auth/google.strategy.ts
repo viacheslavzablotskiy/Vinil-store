@@ -10,7 +10,7 @@ export class GoogleStrategy extends PassportStrategy(Strategy, 'google') {
         super({
             clientID: configureService.get<string>('CLIENT_ID'),
             clientSecret: configureService.get<string>('CLIENT_SECRET'),
-            callbackURL: 'http://localhost:3000/auth/google/redirect',
+            callbackURL: configureService.get<string>('GOOGLE_CALLBACK_URL'),
             scope: ['email', 'profile'],
         } as StrategyOptions);
     }

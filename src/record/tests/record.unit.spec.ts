@@ -104,30 +104,41 @@ test('Record Service', async (t) => {
         }
     );
 
-    await t.test(
-        'getRecrodById: returns record with signed image',
-        async () => {
-            dataSourceMock.query.resolves([
-                {
-                    price: 10,
-                    name: 'Record',
-                    description: 'just record',
-                    image: 'image-key',
-                    recordAuthorName: 'zlava',
-                    comment: 'Nice',
-                    score: 5,
-                    reviewAuthorName: 'vlad',
-                    avgScore: 4.5,
-                },
-            ]);
+    await t.test('get Record By Id', async (t) => {
+        await t.test(
+            'getRecrodById: returns record with signed image',
+            async () => {
+                dataSourceMock.query.resolves([
+                    {
+                        price: 10,
+                        name: 'Record',
+                        description: 'just record',
+                        image: 'image-key',
+                        recordAuthorName: 'zlava',
+                        comment: 'Nice',
+                        score: 5,
+                        reviewAuthorName: 'vlad',
+                        avgScore: 4.5,
+                    },
+                ]);
 
-            s3ServiceMock.getSignUrl.resolves('signed-url');
+                s3ServiceMock.getSignUrl.resolves('signed-url');
 
-            const result = await recordService.getRecrodById('123');
+                const result = await recordService.getRecrodById('123');
 
-            assert.strictEqual(result.image, 'signed-url');
-        }
-    );
+                assert.strictEqual(result.image, 'signed-url');
+            }
+        );
+
+        await t.test('getRecordById: return null', async () => {
+            dataSourceMock.query.resolves(null);
+
+            await assert.rejects(async () => {
+                (await recordService.getRecrodById('1'),
+                    new NotFoundException(`User with id '1' does not exist`));
+            });
+        });
+    });
 
     await t.test('create vinyl record', async (t) => {
         await t.test('createVinylRecord: success', async () => {

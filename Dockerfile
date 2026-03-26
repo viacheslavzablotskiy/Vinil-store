@@ -2,10 +2,9 @@ FROM node:22-alpine as FirstStep
 
 WORKDIR /vinyl-store
 
-COPY package.json ./
-COPY package-lock.json ./
+COPY package*.json ./
 
-RUN npm ci
+RUN npm install
 
 COPY . .
 RUN npm run build
@@ -16,7 +15,7 @@ FROM node:22-alpine as SecondStep
 WORKDIR /vinyl-store
 
 COPY package*.json ./
-RUN npm ci --omit=dev
+RUN npm install --omit=dev
 
 COPY --from=FirstStep /vinyl-store/dist ./dist
 COPY --from=FirstStep /vinyl-store/scripts ./scripts

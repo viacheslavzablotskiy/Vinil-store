@@ -17,7 +17,7 @@ export class RolesGuards implements CanActivate {
     canActivate(
         context: ExecutionContext
     ): boolean | Promise<boolean> | Observable<boolean> {
-        const roles = this.reflector.getAllAndOverride(Roles, [
+        const roles = this.reflector.getAllAndMerge(Roles, [
             context.getHandler(),
             context.getClass(),
         ]);
