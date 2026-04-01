@@ -45,7 +45,6 @@ export class ReviewController {
         type: String,
         description: 'id of the record',
     })
-    @ApiQuery({ type: GetQueryReview, description: 'pagination properties' })
     @ApiResponse({
         status: 200,
         isArray: true,

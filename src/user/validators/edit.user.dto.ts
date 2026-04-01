@@ -1,4 +1,4 @@
-import { Transform } from 'class-transformer';
+import { Transform, Type } from 'class-transformer';
 import {
     IsDate,
     IsDateString,
@@ -17,6 +17,7 @@ export class UpdateUserDto {
     lastname?: string;
 
     @IsOptional()
+    @Transform(({ value }) => (value === '' ? undefined : value))
     @IsDateString()
     birthday?: string;
 }

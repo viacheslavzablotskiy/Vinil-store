@@ -54,7 +54,12 @@ export class VinylRecordService {
     ): Promise<ResponseGetRecordDto[]> {
         const offset = (query.page - 1) * query.limit;
 
-        const orderBy = `v.${query.sortColumn ?? 'price'}`;
+        const sortColumnMap: Record<string, string> = {
+            price: 'v.price',
+            name: 'v.name',
+            authorName: 'u.firstname',
+        };
+        const orderBy = sortColumnMap[query.sortColumn ?? 'price'];
         const orderDeriction = `${query.sortOrder ?? 'DESC'}`;
 
         const sql = `SELECT 

@@ -66,6 +66,8 @@ export class UserService {
         if (image) updateData.avatar = await this.s3Service.uploadFile(image);
         const updatedUser = await this.repositoryUser.preload(updateData);
         if (!updatedUser) throw new BadRequestException('Data is not valid');
+
+        await this.repositoryUser.save(updatedUser);
         return {
             ...updatedUser,
             avatar: await this.s3Service.getSignUrl(updatedUser.avatar),

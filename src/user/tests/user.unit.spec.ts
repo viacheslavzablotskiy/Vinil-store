@@ -31,6 +31,7 @@ test('User service', async (t) => {
         findOneBy: sinon.stub(),
         preload: sinon.stub(),
         delete: sinon.stub(),
+        save: sinon.stub(),
     };
     const repositoryPurchaseMock = {
         findBy: sinon.stub(),
@@ -123,6 +124,8 @@ test('User service', async (t) => {
                 avatar: 'avatar-key',
                 birthday: '2000-01-01',
             });
+
+            repositoryUserMock.save.resolves(null);
 
             const result = await userService.updateUser(data as any, testUser);
 

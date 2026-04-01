@@ -4,17 +4,13 @@ import { Test } from '@nestjs/testing';
 import { DataSource } from 'typeorm';
 import { NestApplication } from '@nestjs/core';
 import { AppModule } from 'src/app.module';
-import { AuthService } from 'src/auth/providers/auth.service';
-import { VinylRecordService } from 'src/record/record.service';
 import { ReviewService } from '../review.service';
-import { VinylRecordEntity } from 'src/record/record.entity';
 import { ReviewEntity } from '../review.entity';
+import { UserRole } from 'src/shared/types/request.user';
 
 let app: NestApplication;
 let dataSource: DataSource;
-let recordService: VinylRecordService;
 let reviewService: ReviewService;
-let authService: AuthService;
 
 test('Record Module', async (t) => {
     const module = await Test.createTestingModule({
@@ -25,8 +21,6 @@ test('Record Module', async (t) => {
     await app.init();
 
     dataSource = app.get(DataSource);
-    recordService = app.get(VinylRecordService);
-    authService = app.get(AuthService);
     reviewService = app.get(ReviewService);
 
     t.afterEach(async () => {
@@ -42,72 +36,70 @@ test('Record Module', async (t) => {
     });
 
     await t.test('get review', async () => {
-        const user = await authService.login({
-            googleId: '101915867723648322129',
-            firstname: 'zlava',
-            lastname: 'mag',
-            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocKzJVVK77QIxt6GnBCVxJPLrajiSiiLAxGKTOgAzePT0tILTztx=s96-c',
-            email: 'zlava.mag@gmail.com',
-        });
-
-        await recordService.createVinylRecord({
-            name: 'title',
-            description: 'just description',
-            price: 10,
-            userId: user.user.id,
-            image: undefined,
-        });
-        const record = await dataSource
-            .getRepository(VinylRecordEntity)
-            .findOneBy({ userId: user.user.id });
+        await dataSource.query(`
+        INSERT INTO user_entity (
+            id, email, firstname, lastname, googleId,
+            birthday, avatar, role, createdAt, updatedAt
+        ) VALUES (
+            '00000000-0000-0000-0000-000000000001', 'zlava.mag@gmail.com', 'zlava', 'mag',
+            '101915867723648322129', NULL, 'avatars/1774029661734.jpg', 'ADMIN', NOW(), NOW()
+        );
+        `);
+        await dataSource.query(`
+        INSERT INTO vinyl_record_entity (
+        id, name, userId, description, image, price, createdAt, updatedAt
+        ) VALUES (
+        '00000000-0000-0000-0000-000000000101', 'Dark Side of the Moon',
+        '00000000-0000-0000-0000-000000000001', 'Legendary Pink Floyd album',
+        NULL, 2999, NOW(), NOW()
+        );
+        `);
 
         await reviewService.createReview({
             comment: 'Nice',
             score: 5,
-            userId: user.user.id,
-            vinylId: record!.id,
+            userId: '00000000-0000-0000-0000-000000000001',
+            vinylId: '00000000-0000-0000-0000-000000000101',
         });
         await reviewService.createReview({
             comment: 'Nice',
             score: 1,
-            userId: user.user.id,
-            vinylId: record!.id,
+            userId: '00000000-0000-0000-0000-000000000001',
+            vinylId: '00000000-0000-0000-0000-000000000101',
         });
         const reviews = await reviewService.getReviews({
             limit: 10,
             page: 1,
-            vinylId: record!.id,
+            vinylId: '00000000-0000-0000-0000-000000000101',
         });
-        console.log(reviews);
-
         assert.strictEqual(reviews.length, 2);
     });
 
     await t.test('create review', async () => {
-        const user = await authService.login({
-            googleId: '101915867723648322129',
-            firstname: 'zlava',
-            lastname: 'mag',
-            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocKzJVVK77QIxt6GnBCVxJPLrajiSiiLAxGKTOgAzePT0tILTztx=s96-c',
-            email: 'zlava.mag@gmail.com',
-        });
-
-        await recordService.createVinylRecord({
-            name: 'title',
-            description: 'just description',
-            price: 10,
-            userId: user.user.id,
-            image: undefined,
-        });
-        const record = await dataSource
-            .getRepository(VinylRecordEntity)
-            .findOneBy({ userId: user.user.id });
+        await dataSource.query(`
+        INSERT INTO user_entity (
+            id, email, firstname, lastname, googleId,
+            birthday, avatar, role, createdAt, updatedAt
+        ) VALUES (
+            '00000000-0000-0000-0000-000000000001', 'zlava.mag@gmail.com', 'zlava', 'mag',
+            '101915867723648322129', NULL, 'avatars/1774029661734.jpg', 'ADMIN', NOW(), NOW()
+        );
+        `);
+        await dataSource.query(`
+        INSERT INTO vinyl_record_entity (
+        id, name, userId, description, image, price, createdAt, updatedAt
+        ) VALUES (
+        '00000000-0000-0000-0000-000000000101', 'Dark Side of the Moon',
+        '00000000-0000-0000-0000-000000000001', 'Legendary Pink Floyd album',
+        NULL, 2999, NOW(), NOW()
+        );
+        `);
 
         const createdRevid = await reviewService.createReview({
             comment: 'Nice',
             score: 5,
-            userId: user.user.id,
-            vinylId: record!.id,
+            userId: '00000000-0000-0000-0000-000000000001',
+            vinylId: '00000000-0000-0000-0000-000000000101',
         });
 
         const review = await dataSource.getRepository(ReviewEntity).findOneBy({
@@ -115,41 +107,55 @@ test('Record Module', async (t) => {
         });
 
         assert.strictEqual(review!.score, 5);
-        assert.strictEqual(review!.userId, user.user.id);
+        assert.strictEqual(
+            review!.userId,
+            '00000000-0000-0000-0000-000000000001'
+        );
     });
 
     await t.test('update review', async () => {
-        const user = await authService.login({
-            googleId: '101915867723648322129',
-            firstname: 'zlava',
-            lastname: 'mag',
-            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocKzJVVK77QIxt6GnBCVxJPLrajiSiiLAxGKTOgAzePT0tILTztx=s96-c',
-            email: 'zlava.mag@gmail.com',
-        });
+        await dataSource.query(`
+        INSERT INTO user_entity (
+            id, email, firstname, lastname, googleId,
+            birthday, avatar, role, createdAt, updatedAt
+        ) VALUES (
+            '00000000-0000-0000-0000-000000000001', 'zlava.mag@gmail.com', 'zlava', 'mag',
+            '101915867723648322129', NULL, 'avatars/1774029661734.jpg', 'ADMIN', NOW(), NOW()
+        );
+        `);
+        await dataSource.query(`
+        INSERT INTO vinyl_record_entity (
+        id, name, userId, description, image, price, createdAt, updatedAt
+        ) VALUES (
+        '00000000-0000-0000-0000-000000000101', 'Dark Side of the Moon',
+        '00000000-0000-0000-0000-000000000001', 'Legendary Pink Floyd album',
+        NULL, 2999, NOW(), NOW()
+        );
+        `);
 
-        await recordService.createVinylRecord({
-            name: 'title',
-            description: 'just description',
-            price: 10,
-            userId: user.user.id,
-            image: undefined,
-        });
-        const record = await dataSource
-            .getRepository(VinylRecordEntity)
-            .findOneBy({ userId: user.user.id });
+        await dataSource.query(`
+        INSERT INTO review_entity (
+        id, comment, score, userId, vinylId, createdAt
+        ) VALUES (
+        '00000000-0000-0000-0000-000000000201',
+        'Amazing record, great sound quality!',
+        5,
+        '00000000-0000-0000-0000-000000000001',
+        '00000000-0000-0000-0000-000000000101',
+        NOW()
+        );
+        `);
 
-        const createdRevid = await reviewService.createReview({
-            comment: 'Nice',
-            score: 5,
-            userId: user.user.id,
-            vinylId: record!.id,
-        });
         const updatedReview = await reviewService.updateReview(
             {
                 comment: 'bad',
             },
-            { ...user.user },
-            createdRevid.id
+            {
+                id: '00000000-0000-0000-0000-000000000001',
+                email: 'zlava.mag@gmail.com',
+                role: UserRole.ADMIN,
+            },
+            '00000000-0000-0000-0000-000000000201'
         );
 
         assert.strictEqual(updatedReview.score, 5);
@@ -157,34 +163,42 @@ test('Record Module', async (t) => {
     });
 
     await t.test('delete review', async () => {
-        const user = await authService.login({
-            googleId: '101915867723648322129',
-            firstname: 'zlava',
-            lastname: 'mag',
-            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocKzJVVK77QIxt6GnBCVxJPLrajiSiiLAxGKTOgAzePT0tILTztx=s96-c',
-            email: 'zlava.mag@gmail.com',
-        });
+        await dataSource.query(`
+        INSERT INTO user_entity (
+            id, email, firstname, lastname, googleId,
+            birthday, avatar, role, createdAt, updatedAt
+        ) VALUES (
+            '00000000-0000-0000-0000-000000000001', 'zlava.mag@gmail.com', 'zlava', 'mag',
+            '101915867723648322129', NULL, 'avatars/1774029661734.jpg', 'ADMIN', NOW(), NOW()
+        );
+        `);
+        await dataSource.query(`
+        INSERT INTO vinyl_record_entity (
+        id, name, userId, description, image, price, createdAt, updatedAt
+        ) VALUES (
+        '00000000-0000-0000-0000-000000000101', 'Dark Side of the Moon',
+        '00000000-0000-0000-0000-000000000001', 'Legendary Pink Floyd album',
+        NULL, 2999, NOW(), NOW()
+        );
+        `);
 
-        await recordService.createVinylRecord({
-            name: 'title',
-            description: 'just description',
-            price: 10,
-            userId: user.user.id,
-            image: undefined,
-        });
-        const record = await dataSource
-            .getRepository(VinylRecordEntity)
-            .findOneBy({ userId: user.user.id });
-
-        const createdRevid = await reviewService.createReview({
-            comment: 'Nice',
-            score: 5,
-            userId: user.user.id,
-            vinylId: record!.id,
-        });
-        await reviewService.deleteReview(createdRevid.id);
+        await dataSource.query(`
+        INSERT INTO review_entity (
+        id, comment, score, userId, vinylId, createdAt
+        ) VALUES (
+        '00000000-0000-0000-0000-000000000201',
+        'Amazing record, great sound quality!',
+        5,
+        '00000000-0000-0000-0000-000000000001',
+        '00000000-0000-0000-0000-000000000101',
+        NOW()
+        );
+        `);
+        await reviewService.deleteReview(
+            '00000000-0000-0000-0000-000000000201'
+        );
         const review = await dataSource.getRepository(ReviewEntity).findOneBy({
-            id: createdRevid.id,
+            id: '00000000-0000-0000-0000-000000000201',
         });
         assert.strictEqual(review, null);
     });

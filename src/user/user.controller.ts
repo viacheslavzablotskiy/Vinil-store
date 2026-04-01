@@ -78,7 +78,11 @@ export class UserController {
             properties: {
                 firstname: { type: 'string', nullable: true },
                 lastname: { type: 'string', nullable: true },
-                birthday: { type: 'string', format: 'date' },
+                birthday: {
+                    type: 'string',
+                    format: 'date-time',
+                    nullable: true,
+                },
                 image: { type: 'string', format: 'binary', nullable: true },
             },
         },

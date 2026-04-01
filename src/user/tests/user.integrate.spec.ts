@@ -5,13 +5,12 @@ import { AppModule } from 'src/app.module';
 import { NestApplication } from '@nestjs/core';
 import { DataSource } from 'typeorm';
 import { UserService } from '../user.service';
-import { AuthService } from 'src/auth/providers/auth.service';
 import { UserEntity } from '../user.entity';
+import { UserRole } from 'src/shared/types/request.user';
 
 let app: NestApplication;
 let dataSource: DataSource;
 let userService: UserService;
-let authService: AuthService;
 
 test('User module', async (t) => {
     const module = await Test.createTestingModule({
@@ -23,7 +22,6 @@ test('User module', async (t) => {
 
     dataSource = app.get(DataSource);
     userService = app.get(UserService);
-    authService = app.get(AuthService);
 
     t.afterEach(async () => {
         await dataSource.query('SET FOREIGN_KEY_CHECKS = 0;');
@@ -36,34 +34,44 @@ test('User module', async (t) => {
     });
 
     await t.test('getuserById', async () => {
-        const result = await authService.login({
-            googleId: '101915867723648322129',
-            firstname: 'zlava',
-            lastname: 'mag',
-            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocKzJVVK77QIxt6GnBCVxJPLrajiSiiLAxGKTOgAzePT0tILTztx=s96-c',
-            email: 'zlava.mag@gmail.com',
-        });
-        const user = await userService.getUserById(result.user.id);
+        await dataSource.query(`
+        INSERT INTO user_entity (
+            id, email, firstname, lastname, googleId,
+            birthday, avatar, role, createdAt, updatedAt
+        ) VALUES (
+            '00000000-0000-0000-0000-000000000001', 'zlava.mag@gmail.com', 'zlava', 'mag',
+            '101915867723648322129', NULL, 'avatars/1774029661734.jpg', 'ADMIN', NOW(), NOW()
+        );
+        `);
+        const user = await userService.getUserById(
+            '00000000-0000-0000-0000-000000000001'
+        );
 
-        assert.strictEqual(user.firstname, result.user.firstname);
+        assert.strictEqual(user.firstname, 'zlava');
     });
 
     await t.test('update user', async () => {
-        const result = await authService.login({
-            googleId: '101915867723648322129',
-            firstname: 'zlava',
-            lastname: 'mag',
-            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocKzJVVK77QIxt6GnBCVxJPLrajiSiiLAxGKTOgAzePT0tILTztx=s96-c',
-            email: 'zlava.mag@gmail.com',
-        });
+        await dataSource.query(`
+        INSERT INTO user_entity (
+            id, email, firstname, lastname, googleId,
+            birthday, avatar, role, createdAt, updatedAt
+        ) VALUES (
+            '00000000-0000-0000-0000-000000000001', 'zlava.mag@gmail.com', 'zlava', 'mag',
+            '101915867723648322129', NULL, 'avatars/1774029661734.jpg', 'ADMIN', NOW(), NOW()
+        );
+        `);
 
         const updatedUser = await userService.updateUser(
             {
                 firstname: 'new firstname',
                 lastname: 'new lastname',
-                userId: result.user.id,
+                userId: '00000000-0000-0000-0000-000000000001',
             },
-            { ...result.user }
+            {
+                id: '00000000-0000-0000-0000-000000000001',
+                email: 'zlava.mag@gmail.com',
+                role: UserRole.ADMIN,
+            }
         );
 
         assert.strictEqual(updatedUser.firstname, 'new firstname');
@@ -71,18 +79,24 @@ test('User module', async (t) => {
     });
 
     await t.test('delet user', async () => {
-        const result = await authService.login({
-            googleId: '101915867723648322129',
-            firstname: 'zlava',
-            lastname: 'mag',
-            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocKzJVVK77QIxt6GnBCVxJPLrajiSiiLAxGKTOgAzePT0tILTztx=s96-c',
+        await dataSource.query(`
+        INSERT INTO user_entity (
+            id, email, firstname, lastname, googleId,
+            birthday, avatar, role, createdAt, updatedAt
+        ) VALUES (
+            '00000000-0000-0000-0000-000000000001', 'zlava.mag@gmail.com', 'zlava', 'mag',
+            '101915867723648322129', NULL, 'avatars/1774029661734.jpg', 'ADMIN', NOW(), NOW()
+        );
+        `);
+
+        await userService.deleteUser('00000000-0000-0000-0000-000000000001', {
+            id: '00000000-0000-0000-0000-000000000001',
             email: 'zlava.mag@gmail.com',
+            role: UserRole.ADMIN,
         });
 
-        await userService.deleteUser(result.user.id, result.user);
-
         const isExsits = await dataSource.getRepository(UserEntity).findOneBy({
-            id: result.user.id,
+            id: '00000000-0000-0000-0000-000000000001',
         });
 
         assert.strictEqual(isExsits, null);

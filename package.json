@@ -19,6 +19,7 @@
         "test:unit": "node --test -r ts-node/register -r tsconfig-paths/register src/**/tests/*.unit.spec.ts",
         "test:int": "npm run build && node --test --test-concurrency=1 dist/**/tests/*.integrate.spec.js",
         "test:int:review": "npm run build && node --test --test-concurrency=1 dist/**/tests/review.integrate.spec.js",
+        "test:int:purchase": "npm run build && node --test --test-concurrency=1 dist/**/tests/purchase.integrate.spec.js",
         "test:unit:cov": "c8 --reporter=text --reporter=html npm run test:unit",
         "test:watch": "jest --watch",
         "test:cov": "jest --coverage",

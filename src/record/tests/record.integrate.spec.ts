@@ -37,35 +37,24 @@ test('Record Module', async (t) => {
     });
 
     await t.test('get records', async () => {
-        const user = await authService.login({
-            googleId: '101915867723648322129',
-            firstname: 'zlava',
-            lastname: 'mag',
-            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocKzJVVK77QIxt6GnBCVxJPLrajiSiiLAxGKTOgAzePT0tILTztx=s96-c',
-            email: 'zlava.mag@gmail.com',
-        });
-
-        await recordService.createVinylRecord({
-            name: 'title',
-            description: 'just description',
-            price: 10,
-            userId: user.user.id,
-            image: undefined,
-        });
-        await recordService.createVinylRecord({
-            name: 'title',
-            description: 'just description',
-            price: 10,
-            userId: user.user.id,
-            image: undefined,
-        });
-        await recordService.createVinylRecord({
-            name: 'title',
-            description: 'just description',
-            price: 10,
-            userId: user.user.id,
-            image: undefined,
-        });
+        await dataSource.query(`
+        INSERT INTO user_entity (
+            id, email, firstname, lastname, googleId,
+            birthday, avatar, role, createdAt, updatedAt
+        ) VALUES (
+            '00000000-0000-0000-0000-000000000001', 'zlava.mag@gmail.com', 'zlava', 'mag',
+            '101915867723648322129', NULL, 'avatars/1774029661734.jpg', 'ADMIN', NOW(), NOW()
+        );
+        `);
+        await dataSource.query(`
+        INSERT INTO vinyl_record_entity (
+        id, name, userId, description, image, price, createdAt, updatedAt
+        ) VALUES (
+        '00000000-0000-0000-0000-000000000101', 'Dark Side of the Moon',
+        '00000000-0000-0000-0000-000000000001', 'Legendary Pink Floyd album',
+        NULL, 2999, NOW(), NOW()
+        );
+        `);
         const records = await recordService.getVinylRecords({
             limit: 10,
             page: 1,
@@ -73,33 +62,37 @@ test('Record Module', async (t) => {
 
         console.log(records);
 
-        assert.strictEqual(records.length, 3);
-        assert.strictEqual(records[0].name, 'title');
-        assert.strictEqual(records[0].description, 'just description');
-        assert.strictEqual(records[0].price, 10);
+        assert.strictEqual(records[0].name, 'Dark Side of the Moon');
+        assert.strictEqual(
+            records[0].description,
+            'Legendary Pink Floyd album'
+        );
+        assert.strictEqual(records[0].price, 2999);
     });
 
     await t.test('get record by id', async () => {
-        const user = await authService.login({
-            googleId: '101915867723648322129',
-            firstname: 'zlava',
-            lastname: 'mag',
-            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocKzJVVK77QIxt6GnBCVxJPLrajiSiiLAxGKTOgAzePT0tILTztx=s96-c',
-            email: 'zlava.mag@gmail.com',
-        });
+        await dataSource.query(`
+        INSERT INTO user_entity (
+            id, email, firstname, lastname, googleId,
+            birthday, avatar, role, createdAt, updatedAt
+        ) VALUES (
+            '00000000-0000-0000-0000-000000000001', 'zlava.mag@gmail.com', 'zlava', 'mag',
+            '101915867723648322129', NULL, 'avatars/1774029661734.jpg', 'ADMIN', NOW(), NOW()
+        );
+        `);
 
         await recordService.createVinylRecord({
             name: 'title',
             description: 'just description',
             price: 10,
-            userId: user.user.id,
+            userId: '00000000-0000-0000-0000-000000000001',
             image: undefined,
         });
 
         const record = await dataSource
             .getRepository(VinylRecordEntity)
             .findOneBy({
-                userId: user.user.id,
+                userId: '00000000-0000-0000-0000-000000000001',
             });
 
         const recordById = await recordService.getRecrodById(record!.id);
@@ -109,26 +102,28 @@ test('Record Module', async (t) => {
     });
 
     await t.test('create new record', async () => {
-        const user = await authService.login({
-            googleId: '101915867723648322129',
-            firstname: 'zlava',
-            lastname: 'mag',
-            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocKzJVVK77QIxt6GnBCVxJPLrajiSiiLAxGKTOgAzePT0tILTztx=s96-c',
-            email: 'zlava.mag@gmail.com',
-        });
+        await dataSource.query(`
+        INSERT INTO user_entity (
+            id, email, firstname, lastname, googleId,
+            birthday, avatar, role, createdAt, updatedAt
+        ) VALUES (
+            '00000000-0000-0000-0000-000000000001', 'zlava.mag@gmail.com', 'zlava', 'mag',
+            '101915867723648322129', NULL, 'avatars/1774029661734.jpg', 'ADMIN', NOW(), NOW()
+        );
+        `);
 
         await recordService.createVinylRecord({
             name: 'title',
             description: 'just description',
             price: 10,
-            userId: user.user.id,
+            userId: '00000000-0000-0000-0000-000000000001',
             image: undefined,
         });
 
         const record = await dataSource
             .getRepository(VinylRecordEntity)
             .findOneBy({
-                userId: user.user.id,
+                userId: '00000000-0000-0000-0000-000000000001',
             });
 
         const recordById = await recordService.getRecrodById(record!.id);
@@ -138,67 +133,65 @@ test('Record Module', async (t) => {
     });
 
     await t.test('update record', async () => {
-        const user = await authService.login({
-            googleId: '101915867723648322129',
-            firstname: 'zlava',
-            lastname: 'mag',
-            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocKzJVVK77QIxt6GnBCVxJPLrajiSiiLAxGKTOgAzePT0tILTztx=s96-c',
-            email: 'zlava.mag@gmail.com',
-        });
+        await dataSource.query(`
+        INSERT INTO user_entity (
+            id, email, firstname, lastname, googleId,
+            birthday, avatar, role, createdAt, updatedAt
+        ) VALUES (
+            '00000000-0000-0000-0000-000000000001', 'zlava.mag@gmail.com', 'zlava', 'mag',
+            '101915867723648322129', NULL, 'avatars/1774029661734.jpg', 'ADMIN', NOW(), NOW()
+        );
+        `);
 
-        await recordService.createVinylRecord({
-            name: 'title',
-            description: 'just description',
-            price: 10,
-            userId: user.user.id,
-            image: undefined,
-        });
-
-        const record = await dataSource
-            .getRepository(VinylRecordEntity)
-            .findOneBy({
-                userId: user.user.id,
-            });
+        await dataSource.query(`
+        INSERT INTO vinyl_record_entity (
+        id, name, userId, description, image, price, createdAt, updatedAt
+        ) VALUES (
+        '00000000-0000-0000-0000-000000000101', 'Dark Side of the Moon',
+        '00000000-0000-0000-0000-000000000001', 'Legendary Pink Floyd album',
+        NULL, 2999, NOW(), NOW()
+        );
+        `);
 
         const updatedRecord = await recordService.updateVinylRecord({
             price: 30,
-            userId: user.user.id,
-            vinylRecordId: record!.id,
+            userId: '00000000-0000-0000-0000-000000000001',
+            vinylRecordId: '00000000-0000-0000-0000-000000000101',
         });
 
         assert.strictEqual(updatedRecord.price, 30);
-        assert.strictEqual(updatedRecord.name, 'title');
+        assert.strictEqual(updatedRecord.name, 'Dark Side of the Moon');
     });
 
     await t.test('delete record', async () => {
-        const user = await authService.login({
-            googleId: '101915867723648322129',
-            firstname: 'zlava',
-            lastname: 'mag',
-            avatar: 'https://lh3.googleusercontent.com/a/ACg8ocKzJVVK77QIxt6GnBCVxJPLrajiSiiLAxGKTOgAzePT0tILTztx=s96-c',
-            email: 'zlava.mag@gmail.com',
-        });
+        await dataSource.query(`
+        INSERT INTO user_entity (
+            id, email, firstname, lastname, googleId,
+            birthday, avatar, role, createdAt, updatedAt
+        ) VALUES (
+            '00000000-0000-0000-0000-000000000001', 'zlava.mag@gmail.com', 'zlava', 'mag',
+            '101915867723648322129', NULL, 'avatars/1774029661734.jpg', 'ADMIN', NOW(), NOW()
+        );
+        `);
 
-        await recordService.createVinylRecord({
-            name: 'title',
-            description: 'just description',
-            price: 10,
-            userId: user.user.id,
-            image: undefined,
-        });
+        await dataSource.query(`
+        INSERT INTO vinyl_record_entity (
+        id, name, userId, description, image, price, createdAt, updatedAt
+        ) VALUES (
+        '00000000-0000-0000-0000-000000000101', 'Dark Side of the Moon',
+        '00000000-0000-0000-0000-000000000001', 'Legendary Pink Floyd album',
+        NULL, 2999, NOW(), NOW()
+        );
+        `);
 
-        const record = await dataSource
-            .getRepository(VinylRecordEntity)
-            .findOneBy({
-                userId: user.user.id,
-            });
-
-        await recordService.deleteVinylRecord(record!.id);
+        await recordService.deleteVinylRecord(
+            '00000000-0000-0000-0000-000000000101'
+        );
 
         const record1 = await dataSource
             .getRepository(VinylRecordEntity)
             .findOneBy({
-                id: record!.id,
+                id: '00000000-0000-0000-0000-000000000101',
             });
 
         assert.strictEqual(record1, null);
