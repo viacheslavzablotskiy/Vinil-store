@@ -44,8 +44,6 @@ export class UserEntity {
 
     @OneToMany(() => ReviewEntity, (review) => review.user)
     reviews: ReviewEntity[];
-
-    @OneToMany(() => PurchaseEntity, (purchase) => purchase.user)
     purchases: PurchaseEntity[];
 
     @OneToMany(() => VinylRecordEntity, (record) => record.user)

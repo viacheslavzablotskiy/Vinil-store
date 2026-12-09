@@ -1,4 +1,4 @@
-import { Body, Controller, Post, Req, UseGuards } from '@nestjs/common';
+import { Body, Controller, Get, Post, Req, UseGuards } from '@nestjs/common';
 import {
     ApiBearerAuth,
     ApiBody,
@@ -14,10 +14,10 @@ import {
     CreatePurchaseDto,
     CreatePurchaseResponseDto,
 } from './validators/create.purchase.dto';
-import { PurchaseEntity } from './purchase.entity';
 import { PurchaseService } from './purchase.service';
 import { InnerTokenData } from 'src/shared/types/request.user';
 import logger from 'src/shared/utils/logger';
+import { type PaymentData } from './purchase.service';
 
 @ApiTags('Purchase')
 @UseGuards(JwtAuthGuard, RolesGuards)
@@ -47,5 +47,19 @@ export class PurchaseController {
             await this.purchaseService.createPurchase(id, dto);
         logger.info('purchase was successfully completed');
         return resposne;
+    }
+
+    @ApiOperation({ summary: 'get payment info' })
+    @ApiResponse({
+        status: 200,
+        description: 'you successfully recieved payment info',
+    })
+    @ApiBearerAuth('auth-jwt')
+    @Get()
+    async getInfo(@Req() req: Request): Promise<PaymentData> {
+        const userData = req.user as InnerTokenData;
+        const response = await this.purchaseService.getPaymentInfo(userData);
+        logger.info('you successfully recieved payment info');
+        return response;
     }
 }

@@ -63,6 +63,7 @@ export class VinylRecordService {
         const orderDeriction = `${query.sortOrder ?? 'DESC'}`;
 
         const sql = `SELECT 
+        v.id,
         v.price, 
         v.name,
         v.description,
@@ -124,7 +125,7 @@ export class VinylRecordService {
         COALESCE(AVG(r3.score)) AS avgScore
 
         FROM vinyl_record_entity v
-        LEFT JOIN review_entity r ON r.id = (SELECT r2.id FROM review_entity r2 WHERE r2.vinylId=v.id ORDER BY r2.createdAt DESC LIMIT 1)
+        LEFT JOIN LATERAL (SELECT r2.* FROM review_entity r2 WHERE r2.vinylId = v.id ORDER BY r2.createdAt LIMIT 1) r ON TRUE
         
         LEFT JOIN user_entity vu ON vu.id = v.userId 
         LEFT JOIN user_entity ru ON ru.id = r.userId
